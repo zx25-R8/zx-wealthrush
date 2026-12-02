@@ -1,2 +1,2542 @@
-// What your app does: adding, saving, counting, warnings.
-// Copilot writes the code here, one Must at a time.
+const viewButtons = document.querySelectorAll("[data-view-target]");
+const pageViews = document.querySelectorAll("[data-page-view]");
+document.addEventListener("click", (event) => {
+  const clickedElement = event.target;
+  if (!(clickedElement instanceof Element)) {
+    return;
+  }
+  const button = clickedElement.closest("[data-view-target]");
+  if (!button) {
+    return;
+  }
+
+  const viewId = button.getAttribute("data-view-target");
+  const targetView = document.getElementById(viewId);
+  if (!targetView || !targetView.hasAttribute("data-page-view")) {
+    throw new Error(`Unknown page view: ${viewId}`);
+  }
+
+  pageViews.forEach((view) => {
+    view.hidden = view !== targetView;
+  });
+  viewButtons.forEach((tab) => {
+    tab.setAttribute("aria-pressed", String(tab === button));
+  });
+});
+const levelExperience = [100, 250, 430, 590, 720, 880, 760, 1100, 1250, 1500];
+const levelLabel = document.getElementById("sapling-level");
+const xpLabel = document.getElementById("sapling-xp");
+const experienceGuideList = document.getElementById("experience-guide-list");
+const experienceGuideMore = document.getElementById("experience-guide-more");
+const experienceBar = document.getElementById("experience-bar");
+const experienceProgress = document.getElementById("experience-progress");
+const headerMoneyBalanceLabel = document.getElementById("header-money-balance");
+const headerCreditsLabel = document.getElementById("header-credits");
+const shopCreditsLabel = document.getElementById("shop-credit-balance");
+const shopTokensLabel = document.getElementById("shop-token-balance");
+const buySpinTokenPackButton = document.getElementById("buy-spin-token-pack");
+const shopPurchaseStatus = document.getElementById("shop-purchase-status");
+const plantShopCatalog = document.getElementById("plant-shop-catalog");
+const plantShopStatus = document.getElementById("plant-shop-status");
+const wheelTokensLabel = document.getElementById("wheel-token-balance");
+const prizeWheel = document.getElementById("prize-wheel");
+const wheelSpinButton = document.getElementById("spin-wheel-button");
+const wheelStatus = document.getElementById("wheel-status");
+const plantScene = document.getElementById("plant-scene");
+const plantArt = document.getElementById("plant-art");
+const plantLevelLeaves = document.getElementById("plant-level-leaves");
+const plantGrowthStageLabel = document.getElementById("plant-growth-stage");
+const plantUpgradeSummary = document.getElementById("plant-upgrade-summary");
+const plantMutationSummary = document.getElementById("plant-mutation-summary");
+const budgetItemForm = document.getElementById("budget-item-form");
+const budgetItemName = document.getElementById("budget-item-name");
+const budgetItemPrice = document.getElementById("budget-item-price");
+const budgetItemUses = document.getElementById("budget-item-uses");
+const budgetItemUsefulness = document.getElementById("budget-item-usefulness");
+const budgetItemList = document.getElementById("budget-item-list");
+const budgetStatus = document.getElementById("budget-status");
+const budgetChatBalance = document.getElementById("budget-chat-balance");
+const budgetChatForm = document.getElementById("budget-chat-form");
+const budgetGoalInput = document.getElementById("budget-goal");
+const budgetChatLog = document.getElementById("budget-chat-log");
+const moneyHelpForm = document.getElementById("money-help-form");
+const moneyHelpQuestion = document.getElementById("money-help-question");
+const moneyHelpChatLog = document.getElementById("money-help-chat-log");
+const plantActionNotice = document.getElementById("plant-care-notice");
+const plantInventoryToggle = document.getElementById("plant-inventory-toggle");
+const plantInventoryCount = document.getElementById("plant-inventory-count");
+const plantInventoryPanel = document.getElementById("plant-inventory-panel");
+const plantInventoryEmpty = document.getElementById("plant-inventory-empty");
+const plantInventoryList = document.getElementById("plant-inventory-list");
+const plantInventoryStatus = document.getElementById("plant-inventory-status");
+const marketCashBalanceLabel = document.getElementById("market-cash-balance");
+const marketPortfolioValueLabel = document.getElementById("market-portfolio-value");
+const marketModeDescription = document.getElementById("market-mode-description");
+const marketStatus = document.getElementById("market-status");
+const marketStockList = document.getElementById("market-stock-list");
+const marketModeButtons = document.querySelectorAll("[data-market-mode]");
+const settingsBackgroundColorInput = document.getElementById("settings-background-color");
+const settingsStatus = document.getElementById("settings-status");
+const musicTrackInput = document.getElementById("music-track");
+const musicVolumeInput = document.getElementById("music-volume");
+const playMusicButton = document.getElementById("play-music-button");
+const stopMusicButton = document.getElementById("stop-music-button");
+const musicStatus = document.getElementById("music-status");
+const wateringUsesLabel = document.getElementById("watering-uses");
+const fertilizerUsesLabel = document.getElementById("fertilizer-uses");
+const dailyAllowanceInput = document.getElementById("daily-allowance");
+const dailySpendingSummary = document.getElementById("daily-spending-summary");
+const dailySpendingMeter = document.getElementById("daily-spending-meter");
+const dailySpendingProgress = document.getElementById("daily-spending-progress");
+const dailyWarning = document.getElementById("daily-warning");
+const storageWarning = document.getElementById("storage-warning");
+const balanceButtons = document.querySelectorAll("[data-balance-change]");
+const balanceAmountInputs = document.querySelectorAll(".balance-amount");
+const plantActionButtons = document.querySelectorAll("[data-plant-care]");
+const moneyStateStorageKey = "wealthrush.money-state.v1";
+const settingsStorageKey = "wealthrush.settings.v1";
+const moneyXpResetStorageKey = "wealthrush.money-xp-reset.v1";
+const moneyUsageResetStorageKey = "wealthrush.money-usage-reset.v1";
+const plantLevelResetStorageKey = "wealthrush.plant-level-reset.v1";
+const plantGrowthResetStorageKey = "wealthrush.plant-growth-reset.v1";
+const fullProgressResetStorageKey = "wealthrush.full-progress-reset.v1";
+const budgetItemsStorageKey = "wealthrush.budget-items.v1";
+const budgetPlannerPlantResetStorageKey = "wealthrush.budget-planner-plant-reset.v1";
+const defaultDailyAllowance = 50;
+const spinTokenPackSize = 1;
+const spinTokenPackCost = 10;
+const tokensPerWheelSpin = 1;
+const musicTrackIds = [
+  "rain",
+  "waterfall",
+  "bamboo-drips",
+  "piano",
+];
+const marketAssets = [
+  {
+    id: "sprout-labs",
+    name: "Sprout Labs",
+    symbol: "SPRT",
+    description: "A made-up company that sells garden tools.",
+    startingPrice: 12.5,
+    volatility: 0.04,
+  },
+  {
+    id: "sunbeam-energy",
+    name: "Sunbeam Energy",
+    symbol: "SUNB",
+    description: "A fictional company that makes solar panels.",
+    startingPrice: 24.75,
+    volatility: 0.03,
+  },
+  {
+    id: "riverstone-foods",
+    name: "Riverstone Foods",
+    symbol: "RIVR",
+    description: "A pretend business that grows and sells food.",
+    startingPrice: 41.2,
+    volatility: 0.025,
+  },
+];
+const defaultMarketHoldings = () =>
+  Object.fromEntries(marketAssets.map((asset) => [asset.id, 0]));
+const defaultMarketPrices = () =>
+  Object.fromEntries(
+    marketAssets.map((asset) => [asset.id, asset.startingPrice]),
+  );
+const marketPriceHistoryLimit = 30;
+const marketDividendPerShare = 0.01;
+const marketPurchaseScenarios = [
+  {
+    direction: "drop",
+    message: "A surprise production delay makes investors nervous.",
+  },
+  {
+    direction: "drop",
+    message: "The company reports a weaker-than-expected sales update.",
+  },
+  {
+    direction: "drop",
+    message: "A key order is unexpectedly cancelled.",
+  },
+  {
+    direction: "rise",
+    message: "A popular new product brings in surprise orders.",
+  },
+];
+const defaultMarketPriceHistory = () =>
+  Object.fromEntries(
+    marketAssets.map((asset) => [asset.id, [asset.startingPrice]]),
+  );
+const marketPriceHistoryFromPrices = (prices) =>
+  Object.fromEntries(
+    marketAssets.map((asset) => [
+      asset.id,
+      [prices[asset.id] ?? asset.startingPrice],
+    ]),
+  );
+const defaultAppSettings = () => ({
+  backgroundColor: "#f7f6ef",
+  backgroundImage: "",
+  resetBackgroundOnRefresh: true,
+  musicTrack: "rain",
+  musicVolume: 0.35,
+});
+const isValidAppSettings = (settings) =>
+  settings &&
+  /^#[0-9a-f]{6}$/i.test(settings.backgroundColor) &&
+  (settings.resetBackgroundOnRefresh === undefined ||
+    typeof settings.resetBackgroundOnRefresh === "boolean") &&
+  musicTrackIds.includes(settings.musicTrack) &&
+  Number.isFinite(settings.musicVolume) &&
+  settings.musicVolume >= 0 &&
+  settings.musicVolume <= 1;
+const hasMarketAssetKeys = (values) =>
+  values &&
+  typeof values === "object" &&
+  !Array.isArray(values) &&
+  Object.keys(values).length === marketAssets.length &&
+  marketAssets.every((asset) =>
+    Object.prototype.hasOwnProperty.call(values, asset.id),
+  );
+const isValidMarketHoldings = (holdings) =>
+  hasMarketAssetKeys(holdings) &&
+  Object.values(holdings).every(
+    (shares) => Number.isSafeInteger(shares) && shares >= 0,
+  );
+const isValidMarketPrices = (prices) =>
+  hasMarketAssetKeys(prices) &&
+  Object.values(prices).every((price) => Number.isFinite(price) && price > 0);
+const isValidMarketPriceHistory = (history) =>
+  hasMarketAssetKeys(history) &&
+  Object.values(history).every(
+    (prices) =>
+      Array.isArray(prices) &&
+      prices.length >= 1 &&
+      prices.length <= marketPriceHistoryLimit &&
+      prices.every((price) => Number.isFinite(price) && price > 0),
+  );
+const defaultPlantInventory = () => ({
+  liquidFeed: 0,
+  slowReleasePellets: 0,
+  superBloom: 0,
+  bioActiveSoil: 0,
+  growthTonic: 0,
+});
+const defaultPlantUpgrades = () => ({
+  soilTier: 0,
+  rootTier: 0,
+  canopyTier: 0,
+  fertilizerTier: 0,
+  mycorrhizae: false,
+  grafted: false,
+  sunlightUpdatedAt: Date.now(),
+  fertilizerBoostStartedAt: 0,
+  fertilizerBoostUntil: 0,
+});
+const isValidPlantUpgrades = (upgrades) =>
+  upgrades &&
+  Number.isSafeInteger(upgrades.soilTier) &&
+  upgrades.soilTier >= 0 &&
+  upgrades.soilTier <= 3 &&
+  Number.isSafeInteger(upgrades.rootTier) &&
+  upgrades.rootTier >= 0 &&
+  upgrades.rootTier <= 3 &&
+  Number.isSafeInteger(upgrades.canopyTier) &&
+  upgrades.canopyTier >= 0 &&
+  upgrades.canopyTier <= 3 &&
+  (upgrades.fertilizerTier === undefined ||
+    (Number.isSafeInteger(upgrades.fertilizerTier) &&
+      upgrades.fertilizerTier >= 0 &&
+      upgrades.fertilizerTier <= 3)) &&
+  typeof upgrades.mycorrhizae === "boolean" &&
+  typeof upgrades.grafted === "boolean" &&
+  Number.isSafeInteger(upgrades.sunlightUpdatedAt) &&
+  upgrades.sunlightUpdatedAt >= 0 &&
+  Number.isSafeInteger(upgrades.fertilizerBoostStartedAt) &&
+  upgrades.fertilizerBoostStartedAt >= 0 &&
+  Number.isSafeInteger(upgrades.fertilizerBoostUntil) &&
+  upgrades.fertilizerBoostUntil >= 0;
+const isValidPlantInventory = (inventory) =>
+  inventory &&
+  Object.values(inventory).every(
+    (count) => Number.isSafeInteger(count) && count >= 0,
+  );
+const todayDateKey = () => {
+  const date = new Date();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+};
+const defaultMoneyState = () => ({
+  balance: 0,
+  allowance: defaultDailyAllowance,
+  dailySpent: 0,
+  date: todayDateKey(),
+  credits: 0,
+  creditRemainder: 0,
+  plantLevel: 1,
+  plantExperience: 0,
+  lastRewardedPlantMilestone: 0,
+  wateringUsesToday: 0,
+  fertilizerUsesToday: 0,
+  tokens: 0,
+  betterSoilBags: 0,
+  inventory: defaultPlantInventory(),
+  plantUpgrades: defaultPlantUpgrades(),
+  marketCash: 1000,
+  marketHoldings: defaultMarketHoldings(),
+  marketPrices: defaultMarketPrices(),
+  marketPriceHistory: defaultMarketPriceHistory(),
+});
+const isValidMoneyState = (state) =>
+  state &&
+  Number.isFinite(state.balance) &&
+  state.balance >= 0 &&
+  Number.isFinite(state.allowance) &&
+  state.allowance > 0 &&
+  Number.isFinite(state.dailySpent) &&
+  state.dailySpent >= 0 &&
+  (state.credits === undefined || Number.isFinite(state.credits)) &&
+  (state.creditRemainder === undefined ||
+    (Number.isFinite(state.creditRemainder) && state.creditRemainder >= 0 && state.creditRemainder < 1)) &&
+  (state.plantLevel === undefined || (Number.isSafeInteger(state.plantLevel) && state.plantLevel >= 1)) &&
+  (state.plantExperience === undefined ||
+    (Number.isSafeInteger(state.plantExperience) && state.plantExperience >= 0)) &&
+  (state.lastRewardedPlantMilestone === undefined ||
+    (Number.isSafeInteger(state.lastRewardedPlantMilestone) &&
+      state.lastRewardedPlantMilestone >= 0 &&
+      state.lastRewardedPlantMilestone % 10 === 0)) &&
+  (state.wateringUsesToday === undefined ||
+    (Number.isSafeInteger(state.wateringUsesToday) && state.wateringUsesToday >= 0 && state.wateringUsesToday <= 5)) &&
+  (state.fertilizerUsesToday === undefined ||
+    (Number.isSafeInteger(state.fertilizerUsesToday) && state.fertilizerUsesToday >= 0 && state.fertilizerUsesToday <= 5)) &&
+  (state.tokens === undefined || (Number.isSafeInteger(state.tokens) && state.tokens >= 0)) &&
+  (state.betterSoilBags === undefined ||
+    (Number.isSafeInteger(state.betterSoilBags) && state.betterSoilBags >= 0)) &&
+  (state.inventory === undefined || isValidPlantInventory(state.inventory)) &&
+  (state.plantUpgrades === undefined || isValidPlantUpgrades(state.plantUpgrades)) &&
+  (state.marketCash === undefined ||
+    (Number.isFinite(state.marketCash) && state.marketCash >= 0)) &&
+  (state.marketHoldings === undefined ||
+    isValidMarketHoldings(state.marketHoldings)) &&
+  (state.marketPrices === undefined || isValidMarketPrices(state.marketPrices)) &&
+  (state.marketPriceHistory === undefined ||
+    isValidMarketPriceHistory(state.marketPriceHistory)) &&
+  /^\d{4}-\d{2}-\d{2}$/.test(state.date);
+let persistenceAvailable = true;
+let moneyState;
+let budgetItems = [];
+let budgetStorageAvailable = true;
+let appSettings = defaultAppSettings();
+let settingsPersistenceAvailable = true;
+
+const showStorageWarning = (message, error) => {
+  storageWarning.textContent = message;
+  storageWarning.hidden = false;
+  console.error(message, error);
+};
+
+const showBudgetStatus = (message, isError = false) => {
+  budgetStatus.textContent = message;
+  budgetStatus.hidden = message === "";
+  budgetStatus.classList.toggle("is-error", isError);
+};
+
+const isValidBudgetItem = (item) =>
+  item &&
+  typeof item.name === "string" &&
+  item.name.trim().length > 0 &&
+  item.name.length <= 60 &&
+  Number.isFinite(item.price) &&
+  item.price > 0 &&
+  Number.isSafeInteger(item.expectedUses) &&
+  item.expectedUses > 0 &&
+  Number.isSafeInteger(item.usefulness) &&
+  item.usefulness >= 1 &&
+  item.usefulness <= 5;
+
+try {
+  const storedState = window.localStorage.getItem(moneyStateStorageKey);
+  if (storedState === null) {
+    moneyState = defaultMoneyState();
+  } else {
+    const parsedState = JSON.parse(storedState);
+    if (!isValidMoneyState(parsedState)) {
+      throw new Error("Saved money data has an invalid format.");
+    }
+    delete parsedState.wheelSpinsToday;
+    moneyState = {
+      ...parsedState,
+      credits: parsedState.credits ?? 0,
+      creditRemainder: parsedState.creditRemainder ?? 0,
+      plantLevel: parsedState.plantLevel ?? 1,
+      plantExperience: parsedState.plantExperience ?? 0,
+      lastRewardedPlantMilestone:
+        parsedState.lastRewardedPlantMilestone ??
+        Math.floor((parsedState.plantLevel ?? 1) / 10) * 10,
+      wateringUsesToday: parsedState.wateringUsesToday ?? 0,
+      fertilizerUsesToday: parsedState.fertilizerUsesToday ?? 0,
+      tokens: parsedState.tokens ?? 0,
+      betterSoilBags: parsedState.betterSoilBags ?? 0,
+      inventory: {
+        ...defaultPlantInventory(),
+        ...parsedState.inventory,
+      },
+      plantUpgrades: {
+        ...defaultPlantUpgrades(),
+        ...parsedState.plantUpgrades,
+      },
+      marketCash: parsedState.marketCash ?? 1000,
+      marketHoldings: {
+        ...defaultMarketHoldings(),
+        ...parsedState.marketHoldings,
+      },
+      marketPrices: {
+        ...defaultMarketPrices(),
+        ...parsedState.marketPrices,
+      },
+      marketPriceHistory:
+        parsedState.marketPriceHistory ??
+        marketPriceHistoryFromPrices({
+          ...defaultMarketPrices(),
+          ...parsedState.marketPrices,
+        }),
+    };
+  }
+
+  if (window.localStorage.getItem(moneyXpResetStorageKey) === null) {
+    moneyState.balance = 0;
+    moneyState.dailySpent = 0;
+    moneyState.plantLevel = 1;
+    moneyState.plantExperience = 0;
+    window.localStorage.setItem(moneyStateStorageKey, JSON.stringify(moneyState));
+    window.localStorage.setItem(moneyXpResetStorageKey, "done");
+  }
+
+  if (window.localStorage.getItem(moneyUsageResetStorageKey) === null) {
+    moneyState.balance = 0;
+    moneyState.dailySpent = 0;
+    moneyState.wateringUsesToday = 0;
+    moneyState.fertilizerUsesToday = 0;
+    moneyState.date = todayDateKey();
+    window.localStorage.setItem(moneyStateStorageKey, JSON.stringify(moneyState));
+    window.localStorage.setItem(moneyUsageResetStorageKey, "done");
+  }
+
+  if (window.localStorage.getItem(plantLevelResetStorageKey) === null) {
+    moneyState.plantLevel = 1;
+    moneyState.plantExperience = 0;
+    window.localStorage.setItem(moneyStateStorageKey, JSON.stringify(moneyState));
+    window.localStorage.setItem(plantLevelResetStorageKey, "done");
+  }
+
+  if (window.localStorage.getItem(plantGrowthResetStorageKey) === null) {
+    moneyState.plantLevel = 1;
+    moneyState.plantExperience = 0;
+    window.localStorage.setItem(moneyStateStorageKey, JSON.stringify(moneyState));
+    window.localStorage.setItem(plantGrowthResetStorageKey, "done");
+  }
+
+  if (window.localStorage.getItem(fullProgressResetStorageKey) === null) {
+    moneyState.balance = 0;
+    moneyState.dailySpent = 0;
+    moneyState.credits = 0;
+    moneyState.creditRemainder = 0;
+    moneyState.plantLevel = 1;
+    moneyState.plantExperience = 0;
+    moneyState.wateringUsesToday = 0;
+    moneyState.fertilizerUsesToday = 0;
+    moneyState.tokens = 0;
+    moneyState.betterSoilBags = 0;
+    moneyState.inventory = defaultPlantInventory();
+    moneyState.plantUpgrades = defaultPlantUpgrades();
+    moneyState.date = todayDateKey();
+    window.localStorage.setItem(moneyStateStorageKey, JSON.stringify(moneyState));
+    window.localStorage.setItem(fullProgressResetStorageKey, "done");
+  }
+
+  if (window.localStorage.getItem(budgetPlannerPlantResetStorageKey) === null) {
+    moneyState.plantLevel = 1;
+    moneyState.plantExperience = 0;
+    window.localStorage.setItem(moneyStateStorageKey, JSON.stringify(moneyState));
+    window.localStorage.setItem(budgetPlannerPlantResetStorageKey, "done");
+  }
+
+  // These values and the practice portfolio intentionally reset whenever the page loads.
+  moneyState.balance = 0;
+  moneyState.credits = 0;
+  moneyState.creditRemainder = 0;
+  moneyState.tokens = 0;
+  moneyState.plantLevel = 1;
+  moneyState.plantExperience = 0;
+  moneyState.plantUpgrades.sunlightUpdatedAt = Date.now();
+  moneyState.marketCash = 1000;
+  moneyState.marketHoldings = defaultMarketHoldings();
+  moneyState.marketPrices = defaultMarketPrices();
+  moneyState.marketPriceHistory = defaultMarketPriceHistory();
+  window.localStorage.setItem(moneyStateStorageKey, JSON.stringify(moneyState));
+} catch (error) {
+  persistenceAvailable = false;
+  moneyState = defaultMoneyState();
+  showStorageWarning(
+    "Saved money data couldn't be loaded. Changes won't persist after this session.",
+    error,
+  );
+}
+
+try {
+  const savedSettings = window.localStorage.getItem(settingsStorageKey);
+  if (savedSettings !== null) {
+    const parsedSettings = JSON.parse(savedSettings);
+    if (!isValidAppSettings(parsedSettings)) {
+      throw new Error("Saved appearance settings have an invalid format.");
+    }
+    appSettings = {
+      ...defaultAppSettings(),
+      ...parsedSettings,
+    };
+  }
+  if (appSettings.resetBackgroundOnRefresh) {
+    appSettings.backgroundColor = "#f7f6ef";
+    appSettings.backgroundImage = "";
+    window.localStorage.setItem(
+      settingsStorageKey,
+      JSON.stringify(appSettings),
+    );
+  }
+} catch (error) {
+  settingsPersistenceAvailable = false;
+  appSettings = defaultAppSettings();
+  settingsStatus.textContent =
+    "Saved settings couldn't be loaded. Your choices won't be saved this time.";
+  settingsStatus.classList.add("is-error");
+  console.error("Saved settings couldn't be loaded.", error);
+}
+
+try {
+  const savedBudgetItems = window.localStorage.getItem(budgetItemsStorageKey);
+  if (savedBudgetItems !== null) {
+    const parsedBudgetItems = JSON.parse(savedBudgetItems);
+    if (!Array.isArray(parsedBudgetItems) || !parsedBudgetItems.every(isValidBudgetItem)) {
+      throw new Error("Saved planner items have an invalid format.");
+    }
+    budgetItems = parsedBudgetItems;
+  }
+} catch (error) {
+  budgetStorageAvailable = false;
+  showBudgetStatus(
+    "Saved planner items couldn't be loaded. Your list can be used for this visit but won't be saved.",
+    true,
+  );
+  console.error("Saved planner items couldn't be loaded.", error);
+}
+
+const saveMoneyState = () => {
+  if (!persistenceAvailable) {
+    return;
+  }
+
+  try {
+    window.localStorage.setItem(moneyStateStorageKey, JSON.stringify(moneyState));
+  } catch (error) {
+    persistenceAvailable = false;
+    showStorageWarning(
+      "Money data couldn't be saved. Changes won't persist after this session.",
+      error,
+    );
+  }
+};
+
+const saveBudgetItems = () => {
+  if (!budgetStorageAvailable) {
+    return false;
+  }
+
+  try {
+    window.localStorage.setItem(budgetItemsStorageKey, JSON.stringify(budgetItems));
+    return true;
+  } catch (error) {
+    budgetStorageAvailable = false;
+    showBudgetStatus("Planner items couldn't be saved. They'll be lost when you leave this page.", true);
+    console.error("Planner items couldn't be saved.", error);
+    return false;
+  }
+};
+
+if (moneyState.date !== todayDateKey()) {
+  moneyState.dailySpent = 0;
+  moneyState.wateringUsesToday = 0;
+  moneyState.fertilizerUsesToday = 0;
+  moneyState.date = todayDateKey();
+  saveMoneyState();
+}
+
+dailyAllowanceInput.value = moneyState.allowance.toFixed(2);
+
+const moneyFormatter = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
+const numberFormatter = new Intl.NumberFormat("en-US", {
+  maximumFractionDigits: 2,
+});
+const formatMoney = (amount) => moneyFormatter.format(amount);
+const formatNumber = (number) => numberFormatter.format(number);
+
+const updateMoneyBalance = () => {
+  const balanceText = formatMoney(moneyState.balance);
+  const creditsText = formatNumber(Number(moneyState.credits.toFixed(2)));
+  const tokensText = formatNumber(moneyState.tokens);
+  headerMoneyBalanceLabel.textContent = balanceText;
+  headerCreditsLabel.textContent = creditsText;
+  shopCreditsLabel.textContent = creditsText;
+  shopTokensLabel.textContent = tokensText;
+  wheelTokensLabel.textContent = tokensText;
+  budgetChatBalance.textContent = `Your current balance is ${balanceText}.`;
+  renderPlantShopCatalog();
+};
+
+const setMarketStatus = (message, isError = false) => {
+  marketStatus.textContent = message;
+  marketStatus.classList.toggle("is-error", isError);
+};
+
+const setSettingsStatus = (message, isError = false) => {
+  settingsStatus.textContent = message;
+  settingsStatus.classList.toggle("is-error", isError);
+};
+
+const applyAppSettings = () => {
+  const root = document.documentElement;
+  root.style.setProperty("--page-background-color", appSettings.backgroundColor);
+  root.style.setProperty(
+    "--page-background-image",
+    "none",
+  );
+  settingsBackgroundColorInput.value = appSettings.backgroundColor;
+  musicTrackInput.value = appSettings.musicTrack;
+  musicVolumeInput.value = String(appSettings.musicVolume);
+};
+
+const saveAppSettings = () => {
+  if (!settingsPersistenceAvailable) {
+    setSettingsStatus(
+      "Settings changed for now, but this device can't save them.",
+      true,
+    );
+    return false;
+  }
+  try {
+    window.localStorage.setItem(
+      settingsStorageKey,
+      JSON.stringify(appSettings),
+    );
+  } catch (error) {
+    settingsPersistenceAvailable = false;
+    setSettingsStatus(
+      "Settings couldn't be saved. They will reset when you leave this page.",
+      true,
+    );
+    console.error("Settings couldn't be saved.", error);
+    return false;
+  }
+
+  setSettingsStatus("Settings saved on this device.");
+  return true;
+};
+
+let activeAudio = null;
+const setMusicStatus = (message, isError = false) => {
+  musicStatus.textContent = message;
+  musicStatus.classList.toggle("is-error", isError);
+};
+
+const createNoiseBed = (audio, filterType, frequency, volume) => {
+  const { context, masterGain } = audio;
+  const buffer = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
+  const samples = buffer.getChannelData(0);
+  for (let index = 0; index < samples.length; index += 1) {
+    samples[index] = Math.random() * 2 - 1;
+  }
+
+  const source = context.createBufferSource();
+  source.buffer = buffer;
+  source.loop = true;
+  const filter = context.createBiquadFilter();
+  filter.type = filterType;
+  filter.frequency.value = frequency;
+  const gain = context.createGain();
+  gain.gain.value = volume;
+  source.connect(filter);
+  filter.connect(gain);
+  gain.connect(masterGain);
+  source.start();
+};
+
+const playTone = (audio, frequency, duration, volume, type = "sine") => {
+  const { context, masterGain } = audio;
+  const now = context.currentTime;
+  const oscillator = context.createOscillator();
+  const envelope = context.createGain();
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(frequency, now);
+  envelope.gain.setValueAtTime(0.0001, now);
+  envelope.gain.exponentialRampToValueAtTime(volume, now + 0.025);
+  envelope.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  oscillator.connect(envelope);
+  envelope.connect(masterGain);
+  oscillator.start(now);
+  oscillator.stop(now + duration + 0.02);
+};
+
+const startPianoLoop = (audio) => {
+  const notes = [261.63, 293.66, 329.63, 392, 440, 523.25];
+  const playNote = () => {
+    const note = notes[Math.floor(Math.random() * notes.length)];
+    playTone(audio, note, 1.45, 0.12);
+    playTone(audio, note * 1.5, 0.9, 0.035);
+  };
+  playNote();
+  audio.timers.push(window.setInterval(playNote, 680));
+};
+
+const startAudioTrack = (audio, trackId) => {
+  switch (trackId) {
+    case "rain":
+      createNoiseBed(audio, "lowpass", 3600, 0.24);
+      createNoiseBed(audio, "highpass", 700, 0.1);
+      break;
+    case "waterfall":
+      createNoiseBed(audio, "lowpass", 780, 0.42);
+      break;
+    case "bamboo-drips":
+      createNoiseBed(audio, "lowpass", 260, 0.055);
+      audio.timers.push(window.setInterval(() => {
+        const frequency = 620 + Math.random() * 500;
+        playTone(audio, frequency, 0.32, 0.12);
+      }, 700 + Math.random() * 500));
+      break;
+    case "piano":
+      startPianoLoop(audio);
+      break;
+    default:
+      throw new Error(`Unknown sound selection: ${trackId}`);
+  }
+};
+
+const stopMusic = () => {
+  if (!activeAudio) {
+    stopMusicButton.disabled = true;
+    return;
+  }
+
+  const audio = activeAudio;
+  activeAudio = null;
+  audio.timers.forEach((timer) => window.clearInterval(timer));
+  stopMusicButton.disabled = true;
+  playMusicButton.disabled = false;
+  setMusicStatus("Playback stopped.");
+  audio.context.close().catch((error) => {
+    setMusicStatus("The audio player couldn't close cleanly.", true);
+    console.error("Audio context could not be closed.", error);
+  });
+};
+
+const playSelectedMusic = async () => {
+  stopMusic();
+  const AudioContextConstructor = window.AudioContext;
+  if (!AudioContextConstructor) {
+    setMusicStatus("This browser doesn't support the built-in audio player.", true);
+    return;
+  }
+
+  let audio;
+  try {
+    const context = new AudioContextConstructor();
+    const masterGain = context.createGain();
+    masterGain.gain.value = appSettings.musicVolume;
+    masterGain.connect(context.destination);
+    audio = {
+      context,
+      masterGain,
+      startedAt: context.currentTime,
+      timers: [],
+    };
+    activeAudio = audio;
+    await context.resume();
+    if (activeAudio !== audio) {
+      await context.close();
+      return;
+    }
+    startAudioTrack(audio, musicTrackInput.value);
+    playMusicButton.disabled = true;
+    stopMusicButton.disabled = false;
+    setMusicStatus(`Playing ${musicTrackInput.selectedOptions[0].textContent}.`);
+  } catch (error) {
+    if (audio) {
+      audio.timers.forEach((timer) => window.clearInterval(timer));
+      if (activeAudio === audio) {
+        activeAudio = null;
+      }
+      audio.context.close().catch((closeError) => {
+        console.error("Audio context could not be closed after playback failed.", closeError);
+      });
+    }
+    playMusicButton.disabled = false;
+    stopMusicButton.disabled = true;
+    setMusicStatus("The sound couldn't start in this browser.", true);
+    console.error("Selected sound could not be played.", error);
+  }
+};
+
+const renderMarket = (preserveTradeInputs = false) => {
+  const sharesValue = marketAssets.reduce(
+    (total, asset) =>
+      total +
+      moneyState.marketPrices[asset.id] *
+        moneyState.marketHoldings[asset.id],
+    0,
+  );
+  const portfolioValue =
+    Math.round((moneyState.marketCash + sharesValue) * 100) / 100;
+  marketCashBalanceLabel.textContent = formatMoney(moneyState.marketCash);
+  marketPortfolioValueLabel.textContent = formatMoney(portfolioValue);
+  const previousQuantities = preserveTradeInputs
+    ? new Map(
+        [...marketStockList.querySelectorAll("[data-market-quantity]")].map(
+          (input) => [
+            input.closest("[data-market-asset]")?.dataset.marketAsset,
+            input.value,
+          ],
+        ),
+      )
+    : new Map();
+  const focusedAssetId =
+    preserveTradeInputs &&
+    document.activeElement instanceof HTMLInputElement &&
+    document.activeElement.matches("[data-market-quantity]")
+      ? document.activeElement.closest("[data-market-asset]")?.dataset.marketAsset
+      : null;
+
+  const cards = marketAssets.map((asset) => {
+    const card = document.createElement("article");
+    card.className = "market-stock-card";
+    card.dataset.marketAsset = asset.id;
+
+    const heading = document.createElement("div");
+    heading.className = "market-stock-heading";
+    const name = document.createElement("h2");
+    name.textContent = asset.name;
+    const symbol = document.createElement("span");
+    symbol.className = "market-stock-symbol";
+    symbol.textContent = asset.symbol;
+    heading.append(name, symbol);
+
+    const description = document.createElement("p");
+    description.className = "market-stock-description";
+    description.textContent = asset.description;
+
+    const priceRow = document.createElement("div");
+    priceRow.className = "market-stock-price-row";
+    const price = document.createElement("strong");
+    price.className = "market-stock-price";
+    price.textContent = formatMoney(moneyState.marketPrices[asset.id]);
+    price.setAttribute("aria-label", `Current price ${price.textContent} per share`);
+    const owned = document.createElement("span");
+    owned.className = "market-stock-owned";
+    const ownedShares = moneyState.marketHoldings[asset.id];
+    owned.textContent = `You own ${formatNumber(ownedShares)} share${ownedShares === 1 ? "" : "s"}`;
+    priceRow.append(price, owned);
+
+    const priceHistory = moneyState.marketPriceHistory[asset.id];
+    const lowestPrice = Math.min(...priceHistory);
+    const highestPrice = Math.max(...priceHistory);
+    const priceRange = highestPrice - lowestPrice || 1;
+    const chartWidth = 240;
+    const chartHeight = 72;
+    const chartLeft = 8;
+    const chartRight = chartWidth - chartLeft;
+    const chartTop = 7;
+    const chartBottom = chartHeight - 8;
+    const chartPoints = priceHistory.map((historyPrice, index) => {
+      const x = priceHistory.length === 1
+        ? chartWidth / 2
+        : chartLeft + (index / (priceHistory.length - 1)) * (chartRight - chartLeft);
+      const y =
+        chartBottom -
+        ((historyPrice - lowestPrice) / priceRange) *
+          (chartBottom - chartTop);
+      return `${x},${y}`;
+    });
+    const priceChart = document.createElement("figure");
+    priceChart.className = "market-stock-chart";
+    const priceChartCaption = document.createElement("figcaption");
+    priceChartCaption.textContent =
+      "Share price changes every minute · oldest to newest";
+    const chart = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "svg",
+    );
+    chart.setAttribute("class", "market-price-chart");
+    chart.setAttribute("viewBox", `0 0 ${chartWidth} ${chartHeight}`);
+    chart.setAttribute("role", "img");
+    chart.setAttribute(
+      "aria-label",
+      `Share price history. Low ${formatMoney(lowestPrice)}, high ${formatMoney(highestPrice)}, current ${formatMoney(moneyState.marketPrices[asset.id])}.`,
+    );
+    const chartBaseline = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "line",
+    );
+    chartBaseline.setAttribute("x1", String(chartLeft));
+    chartBaseline.setAttribute("x2", String(chartRight));
+    chartBaseline.setAttribute("y1", String(chartBottom));
+    chartBaseline.setAttribute("y2", String(chartBottom));
+    chartBaseline.setAttribute("class", "market-chart-baseline");
+    const chartLine = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "polyline",
+    );
+    chartLine.setAttribute("points", chartPoints.join(" "));
+    chartLine.setAttribute("class", "market-chart-line");
+    chartLine.setAttribute("fill", "none");
+    const [currentX, currentY] = chartPoints[chartPoints.length - 1].split(",");
+    const chartCurrentPoint = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "circle",
+    );
+    chartCurrentPoint.setAttribute("cx", currentX);
+    chartCurrentPoint.setAttribute("cy", currentY);
+    chartCurrentPoint.setAttribute("r", "3");
+    chartCurrentPoint.setAttribute("class", "market-chart-point");
+    chart.append(chartBaseline, chartLine, chartCurrentPoint);
+    const chartScale = document.createElement("div");
+    chartScale.className = "market-chart-scale";
+    const lowLabel = document.createElement("span");
+    lowLabel.textContent = `Low ${formatMoney(lowestPrice)}`;
+    const highLabel = document.createElement("span");
+    highLabel.textContent = `High ${formatMoney(highestPrice)}`;
+    chartScale.append(lowLabel, highLabel);
+    priceChart.append(priceChartCaption, chart, chartScale);
+
+    const quantityLabel = document.createElement("label");
+    quantityLabel.className = "market-stock-quantity-label";
+    quantityLabel.textContent = "Shares to trade";
+    const quantityInput = document.createElement("input");
+    quantityInput.className = "market-stock-quantity";
+    quantityInput.type = "number";
+    quantityInput.min = "1";
+    quantityInput.step = "1";
+    quantityInput.value = previousQuantities.get(asset.id) ?? "1";
+    quantityInput.dataset.marketQuantity = "";
+    quantityInput.setAttribute("aria-label", `Number of ${asset.name} shares`);
+    quantityLabel.append(quantityInput);
+    const tradingWarning = document.createElement("p");
+    tradingWarning.className = "market-trading-warning";
+    tradingWarning.textContent =
+      "“Buy low, sell high” is only a saying, not a promise. Prices can fall, so trading is risky.";
+
+    const actions = document.createElement("div");
+    actions.className = "market-stock-actions";
+    for (const action of ["buy", "sell"]) {
+      const button = document.createElement("button");
+      button.className = "market-action-button";
+      button.type = "button";
+      button.dataset.marketAction = action;
+      button.textContent = action === "buy" ? "Buy shares" : "Sell shares";
+      button.setAttribute(
+        "aria-label",
+        `${action === "buy" ? "Buy" : "Sell"} ${asset.name} shares`,
+      );
+      actions.append(button);
+    }
+
+    card.append(
+      heading,
+      description,
+      priceRow,
+      priceChart,
+      quantityLabel,
+      tradingWarning,
+      actions,
+    );
+    return card;
+  });
+  marketStockList.replaceChildren(...cards);
+  if (focusedAssetId) {
+    marketStockList
+      .querySelector(
+        `[data-market-asset="${focusedAssetId}"] [data-market-quantity]`,
+      )
+      ?.focus({ preventScroll: true });
+  }
+};
+
+const marketModeDescriptions = {
+  investing: "Investing is about holding shares and thinking about the long term.",
+  trading: "Trading is about buying and selling more often. Prices here are pretend and can move up or down.",
+};
+const setMarketMode = (mode) => {
+  if (!Object.prototype.hasOwnProperty.call(marketModeDescriptions, mode)) {
+    throw new Error(`Unknown market mode: ${mode}`);
+  }
+  marketModeDescription.textContent = marketModeDescriptions[mode];
+  marketModeButtons.forEach((button) => {
+    const isSelected = button.dataset.marketMode === mode;
+    button.setAttribute("aria-pressed", String(isSelected));
+  });
+};
+
+const applyRandomMarketScenario = (asset) => {
+  if (Math.random() >= 0.25) {
+    return null;
+  }
+
+  const scenario =
+    marketPurchaseScenarios[
+      Math.floor(Math.random() * marketPurchaseScenarios.length)
+    ];
+  const currentPrice = moneyState.marketPrices[asset.id];
+  const change = scenario.direction === "drop"
+    ? 0.25 + Math.random() * 0.21
+    : 0.1 + Math.random() * 0.11;
+  const nextPrice = Math.max(
+    0.5,
+    Math.round(
+      currentPrice *
+        (scenario.direction === "drop" ? 1 - change : 1 + change) *
+        100,
+    ) / 100,
+  );
+  if (nextPrice === currentPrice) {
+    return null;
+  }
+
+  moneyState.marketPrices[asset.id] = nextPrice;
+  moneyState.marketPriceHistory[asset.id].push(nextPrice);
+  moneyState.marketPriceHistory[asset.id] =
+    moneyState.marketPriceHistory[asset.id].slice(-marketPriceHistoryLimit);
+  const directionText = scenario.direction === "drop" ? "fell" : "rose";
+  return `${asset.name}: ${scenario.message} Its pretend share price ${directionText} from ${formatMoney(currentPrice)} to ${formatMoney(nextPrice)}.`;
+};
+
+const updateMarketPrices = () => {
+  for (const asset of marketAssets) {
+    const movement = (Math.random() - 0.5) * asset.volatility;
+    const nextPrice = moneyState.marketPrices[asset.id] * (1 + movement);
+    moneyState.marketPrices[asset.id] =
+      Math.max(0.5, Math.round(nextPrice * 100) / 100);
+    moneyState.marketPriceHistory[asset.id].push(
+      moneyState.marketPrices[asset.id],
+    );
+    moneyState.marketPriceHistory[asset.id] =
+      moneyState.marketPriceHistory[asset.id].slice(-marketPriceHistoryLimit);
+  }
+  saveMoneyState();
+  renderMarket(true);
+};
+
+const payMarketDividends = () => {
+  const totalShares = marketAssets.reduce(
+    (total, asset) => total + moneyState.marketHoldings[asset.id],
+    0,
+  );
+  const payout = Math.round(totalShares * marketDividendPerShare * 100) / 100;
+  if (payout <= 0) {
+    return;
+  }
+
+  moneyState.marketCash =
+    Math.round((moneyState.marketCash + payout) * 100) / 100;
+  saveMoneyState();
+  renderMarket(true);
+  setMarketStatus(
+    `Pretend dividend: you earned ${formatMoney(payout)} for ${formatNumber(totalShares)} share${totalShares === 1 ? "" : "s"}.`,
+  );
+};
+
+const wheelPrizeDefinitions = [
+  { id: "growth-tonic", label: "Growth Tonic (1,000 XP)", weight: 70 },
+  { id: "credits-400", label: "400 credits", weight: 70 },
+  { id: "tokens-20", label: "20 tokens", weight: 70 },
+  { id: "bio-active-soil", label: "Bio-Active Soil (500 XP)", weight: 100 },
+  { id: "loam-soil", label: "a Loam Soil bag", weight: 240 },
+  { id: "credits-20", label: "20 credits", weight: 1220 },
+  { id: "tokens-1", label: "1 token", weight: 3660 },
+  { id: "credits-5", label: "5 credits", weight: 4570 },
+];
+const wheelRollRange = wheelPrizeDefinitions.reduce((total, prize) => total + prize.weight, 0);
+
+const chooseWheelPrize = (roll) => {
+  let rangeStart = 0;
+  let segmentIndex = 0;
+  const segmentAngle = 360 / wheelPrizeDefinitions.length;
+  for (const prize of wheelPrizeDefinitions) {
+    const rangeEnd = rangeStart + prize.weight;
+    if (roll < rangeEnd) {
+      const angleAtPointer = segmentAngle * (segmentIndex + 0.5);
+      return {
+        ...prize,
+        targetRotation: (360 - angleAtPointer) % 360,
+      };
+    }
+    rangeStart = rangeEnd;
+    segmentIndex += 1;
+  }
+
+  throw new RangeError("Wheel roll is outside the prize ranges.");
+};
+
+const levelMaximumFor = (level) =>
+  levelExperience[level - 1] ??
+  levelExperience[levelExperience.length - 1] + (level - levelExperience.length) * 125;
+
+const plantGrowthStages = [
+  { level: 1, id: "seed", label: "Seed" },
+  { level: 5, id: "sprout", label: "Sprout" },
+  { level: 10, id: "sapling", label: "Sapling" },
+  { level: 20, id: "blooming", label: "Blooming" },
+  { level: 30, id: "ancient-tree", label: "Ancient Tree" },
+];
+const plantMutations = [
+  { level: 25, id: "variegated", label: "Variegated leaves", xpMultiplier: 1.1, creditMultiplier: 1.1 },
+  { level: 50, id: "glowing", label: "Glowing flowers", xpMultiplier: 1.2, creditMultiplier: 1.2 },
+  { level: 75, id: "golden", label: "Golden fruit", xpMultiplier: 1.3, creditMultiplier: 1.3 },
+  { level: 100, id: "autumn", label: "Autumn leaves", xpMultiplier: 1.4, creditMultiplier: 1 },
+  { level: 125, id: "silver-frost", label: "Silver frost", xpMultiplier: 1.5, creditMultiplier: 1 },
+  { level: 150, id: "bluebell", label: "Bluebell blooms", xpMultiplier: 1.6, creditMultiplier: 1 },
+];
+const plantShopProducts = [
+  {
+    id: "soil-loam",
+    category: "Soil upgrades",
+    name: "Loam",
+    price: 20,
+    description: "Raises sunlight growth from 1 to 2 XP per minute.",
+    upgrade: "soilTier",
+    tier: 1,
+  },
+  {
+    id: "soil-compost",
+    category: "Soil upgrades",
+    name: "Rich Compost",
+    price: 50,
+    description: "Raises sunlight growth to 4 XP per minute.",
+    upgrade: "soilTier",
+    tier: 2,
+  },
+  {
+    id: "soil-bio-active",
+    category: "Soil upgrades",
+    name: "Bio-Active Soil",
+    price: 100,
+    description: "Raises sunlight growth to 8 XP per minute.",
+    upgrade: "soilTier",
+    tier: 3,
+  },
+  {
+    id: "fertilizer-liquid",
+    category: "Fertilisers",
+    name: "Liquid Feed",
+    price: 15,
+    description: "Store it and use it later for 30 XP.",
+    kind: "fertilizer",
+    inventoryKey: "liquidFeed",
+    fertilizerTier: 1,
+    experience: 30,
+  },
+  {
+    id: "fertilizer-pellets",
+    category: "Fertilisers",
+    name: "Slow-Release Pellets",
+    price: 35,
+    description: "Store it and use it later for 90 XP.",
+    kind: "fertilizer",
+    inventoryKey: "slowReleasePellets",
+    fertilizerTier: 2,
+    experience: 90,
+  },
+  {
+    id: "fertilizer-super-bloom",
+    category: "Fertilisers",
+    name: "Super Bloom",
+    price: 75,
+    description: "Store it to gain 50 XP and double XP for 1 hour when used.",
+    kind: "super-bloom",
+    inventoryKey: "superBloom",
+    fertilizerTier: 3,
+  },
+  {
+    id: "root-growth-1",
+    category: "XP multipliers",
+    name: "Root Growth I",
+    price: 25,
+    description: "Watering and fertiliser XP multiplier becomes 1.2x.",
+    upgrade: "rootTier",
+    tier: 1,
+  },
+  {
+    id: "root-growth-2",
+    category: "XP multipliers",
+    name: "Root Growth II",
+    price: 60,
+    description: "Watering and fertiliser XP multiplier becomes 1.5x.",
+    upgrade: "rootTier",
+    tier: 2,
+  },
+  {
+    id: "root-growth-3",
+    category: "XP multipliers",
+    name: "Root Growth III",
+    price: 125,
+    description: "Watering and fertiliser XP multiplier becomes 2x.",
+    upgrade: "rootTier",
+    tier: 3,
+  },
+  {
+    id: "canopy-1",
+    category: "XP multipliers",
+    name: "Leaf Size / Canopy I",
+    price: 25,
+    description: "Sunlight XP multiplier becomes 1.2x.",
+    upgrade: "canopyTier",
+    tier: 1,
+  },
+  {
+    id: "canopy-2",
+    category: "XP multipliers",
+    name: "Leaf Size / Canopy II",
+    price: 60,
+    description: "Sunlight XP multiplier becomes 1.5x.",
+    upgrade: "canopyTier",
+    tier: 2,
+  },
+  {
+    id: "canopy-3",
+    category: "XP multipliers",
+    name: "Leaf Size / Canopy III",
+    price: 125,
+    description: "Sunlight XP multiplier becomes 2x.",
+    upgrade: "canopyTier",
+    tier: 3,
+  },
+  {
+    id: "mycorrhizae",
+    category: "XP multipliers",
+    name: "Symbiotic Fungi (Mycorrhizae)",
+    price: 100,
+    description: "Boosts both sunlight XP and fertiliser XP by 1.5x.",
+    kind: "mycorrhizae",
+  },
+  {
+    id: "grafting",
+    category: "XP multipliers",
+    name: "Pruning / Grafting",
+    price: 150,
+    description: "A one-time purchase for a permanent 1.1x XP multiplier. It won't reset your progress.",
+    kind: "grafting",
+  },
+];
+const plantGrowthStageFor = (level) =>
+  [...plantGrowthStages].reverse().find((stage) => level >= stage.level);
+const plantInventoryItems = [
+  {
+    id: "growth-tonic",
+    name: "Growth Tonic",
+    description: "Use for 1,000 XP.",
+    getCount: () => moneyState.inventory.growthTonic,
+    consume: () => {
+      moneyState.inventory.growthTonic -= 1;
+    },
+    experience: 1000,
+    source: "unmodified",
+  },
+  {
+    id: "bio-active-soil",
+    name: "Bio-Active Soil",
+    description: "Use for 500 XP.",
+    getCount: () => moneyState.inventory.bioActiveSoil,
+    consume: () => {
+      moneyState.inventory.bioActiveSoil -= 1;
+    },
+    experience: 500,
+    source: "unmodified",
+  },
+  {
+    id: "loam-soil",
+    name: "Loam Soil bag",
+    description: "Use for 200 XP.",
+    getCount: () => moneyState.betterSoilBags,
+    consume: () => {
+      moneyState.betterSoilBags -= 1;
+    },
+    experience: 200,
+    source: "soil-bag",
+  },
+  {
+    id: "fertilizer-liquid",
+    name: "Liquid Feed",
+    description: "Use for 30 XP.",
+    getCount: () => moneyState.inventory.liquidFeed,
+    consume: () => {
+      moneyState.inventory.liquidFeed -= 1;
+    },
+    experience: 30,
+    source: "fertilizer",
+  },
+  {
+    id: "fertilizer-pellets",
+    name: "Slow-Release Pellets",
+    description: "Use for 90 XP.",
+    getCount: () => moneyState.inventory.slowReleasePellets,
+    consume: () => {
+      moneyState.inventory.slowReleasePellets -= 1;
+    },
+    experience: 90,
+    source: "fertilizer",
+  },
+  {
+    id: "fertilizer-super-bloom",
+    name: "Super Bloom",
+    description: "Use for 50 XP and double XP for 1 hour.",
+    getCount: () => moneyState.inventory.superBloom,
+    consume: () => {
+      moneyState.inventory.superBloom -= 1;
+    },
+    experience: 50,
+    source: "fertilizer",
+    startsTimedBoost: true,
+  },
+];
+const unlockedPlantMutations = () =>
+  plantMutations.filter((mutation) => moneyState.plantLevel >= mutation.level);
+const rootGrowthMultipliers = [1, 1.2, 1.5, 2];
+const canopyGrowthMultipliers = [1, 1.2, 1.5, 2];
+const sunlightBaseRates = [1, 2, 4, 8];
+const formatMultiplier = (multiplier) => `${Number(multiplier.toFixed(2))}x`;
+const plantExperienceMultiplier = (source, at = Date.now(), includeTimedBoost = true) => {
+  let multiplier = 1;
+  const upgrades = moneyState.plantUpgrades;
+
+  if (source === "watering" || source === "fertilizer") {
+    multiplier *= rootGrowthMultipliers[upgrades.rootTier];
+  }
+  if (source === "sunlight") {
+    multiplier *= canopyGrowthMultipliers[upgrades.canopyTier];
+  }
+  if (
+    (source === "sunlight" || source === "fertilizer") &&
+    upgrades.mycorrhizae
+  ) {
+    multiplier *= 1.5;
+  }
+  if (upgrades.grafted) {
+    multiplier *= 1.1;
+  }
+  unlockedPlantMutations().forEach((mutation) => {
+    multiplier *= mutation.xpMultiplier;
+  });
+  if (
+    includeTimedBoost &&
+    source !== "soil-bag" &&
+    at >= upgrades.fertilizerBoostStartedAt &&
+    at < upgrades.fertilizerBoostUntil
+  ) {
+    multiplier *= 2;
+  }
+  return multiplier;
+};
+const sunlightXpPerMinute = () =>
+  sunlightBaseRates[moneyState.plantUpgrades.soilTier] *
+  plantExperienceMultiplier("sunlight", Date.now(), false);
+const formatBudgetMoney = (amount) => formatMoney(amount);
+const localBudgetPriceGuide = [
+  { keywords: ["water bottle"], price: 12, category: "water bottle" },
+  { keywords: ["notebook"], price: 5, category: "notebook" },
+  { keywords: ["backpack"], price: 30, category: "backpack" },
+  { keywords: ["headphones", "earbuds"], price: 25, category: "headphones or earbuds" },
+  { keywords: ["laptop", "computer"], price: 500, category: "computer" },
+  { keywords: ["tablet"], price: 200, category: "tablet" },
+  { keywords: ["smartphone", "mobile phone", "phone"], price: 300, category: "phone" },
+  { keywords: ["bicycle", "bike"], price: 150, category: "bike" },
+  { keywords: ["sneakers", "shoes"], price: 50, category: "shoes" },
+  { keywords: ["hoodie", "shirt", "clothes", "clothing"], price: 25, category: "clothing" },
+  { keywords: ["video game", "game"], price: 30, category: "game" },
+  { keywords: ["toy"], price: 20, category: "toy" },
+  { keywords: ["book"], price: 12, category: "book" },
+  { keywords: ["pencil", "pen", "eraser", "ruler", "stationery"], price: 3, category: "school supply" },
+  { keywords: ["snack", "drink", "food"], price: 5, category: "snack or drink" },
+  { keywords: ["plant"], price: 15, category: "plant" },
+];
+
+const renderBudgetItems = () => {
+  const listItems = [];
+
+  if (!budgetItems.length) {
+    const emptyItem = document.createElement("li");
+    emptyItem.className = "budget-item-empty";
+    emptyItem.textContent = "Your list is empty. Add something you would like to afford.";
+    listItems.push(emptyItem);
+  }
+
+  budgetItems.forEach((item, index) => {
+    const listItem = document.createElement("li");
+    listItem.className = "budget-item";
+
+    const details = document.createElement("div");
+    details.className = "budget-item-details";
+    const name = document.createElement("strong");
+    name.textContent = item.name;
+    const summary = document.createElement("span");
+    summary.textContent =
+      `${formatBudgetMoney(item.price)} · ${formatNumber(item.expectedUses)} expected uses · usefulness ${item.usefulness}/5`;
+    details.replaceChildren(name, summary);
+
+    const removeButton = document.createElement("button");
+    removeButton.className = "budget-remove-button";
+    removeButton.type = "button";
+    removeButton.textContent = "Remove";
+    removeButton.setAttribute("aria-label", `Remove ${item.name}`);
+    removeButton.addEventListener("click", () => {
+      budgetItems.splice(index, 1);
+      const saved = saveBudgetItems();
+      renderBudgetItems();
+      showBudgetStatus(saved ? `${item.name} was removed from your list.` : budgetStatus.textContent, !saved);
+    });
+    listItem.replaceChildren(details, removeButton);
+    listItems.push(listItem);
+  });
+
+  budgetItemList.replaceChildren(...listItems);
+};
+
+const appendBudgetChatMessage = (className, message) => {
+  const paragraph = document.createElement("p");
+  paragraph.className = className;
+  paragraph.textContent = message;
+  budgetChatLog.append(paragraph);
+};
+
+const estimateBudgetGoal = (goalName) => {
+  const normalizedName = goalName.trim().toLocaleLowerCase();
+  const savedMatch = budgetItems.find(
+    (item) => item.name.trim().toLocaleLowerCase() === normalizedName,
+  );
+  if (savedMatch) {
+    return {
+      price: savedMatch.price,
+      explanation: `I used the price you saved for ${savedMatch.name}.`,
+    };
+  }
+
+  const guideMatch = localBudgetPriceGuide.find((entry) =>
+    entry.keywords.some((keyword) => normalizedName.includes(keyword)),
+  );
+  if (!guideMatch) {
+    return null;
+  }
+
+  return {
+    price: guideMatch.price,
+    explanation: `My rough on-device estimate for a ${guideMatch.category} is ${formatBudgetMoney(guideMatch.price)}. Real prices can be different.`,
+  };
+};
+
+const recommendBudgetItems = (goal) => {
+  const goalMessage = goal.price <= moneyState.balance
+    ? `You can afford ${goal.name} (estimated at ${formatBudgetMoney(goal.price)}).`
+    : `${goal.name} is estimated at ${formatBudgetMoney(goal.price)}; you need ${formatBudgetMoney(goal.price - moneyState.balance)} more.`;
+  const affordableItems = budgetItems.filter((item) => item.price <= moneyState.balance);
+  if (!affordableItems.length) {
+    return [
+      `Your balance is ${formatBudgetMoney(moneyState.balance)}. ${goalMessage}`,
+      "None of the items on your list fit your current balance yet.",
+    ].join("\n");
+  }
+
+  const valueScore = (item) => item.usefulness / item.price;
+  const useCost = (item) => item.price / item.expectedUses;
+  const bestValue = [...affordableItems].sort(
+    (first, second) =>
+      valueScore(second) - valueScore(first) ||
+      useCost(first) - useCost(second),
+  )[0];
+  const lowestUseCost = [...affordableItems].sort(
+    (first, second) =>
+      useCost(first) - useCost(second) ||
+      valueScore(second) - valueScore(first),
+  )[0];
+  return [
+    `Your balance is ${formatBudgetMoney(moneyState.balance)}. ${goalMessage}`,
+    `Best usefulness for the price: ${bestValue.name} (${valueScore(bestValue).toFixed(2)} usefulness points per dollar).`,
+    `Lowest cost per use: ${lowestUseCost.name} (${formatBudgetMoney(useCost(lowestUseCost))} per use).`,
+  ].join("\n");
+};
+
+const experienceGuideItems = levelExperience.map((experience, index) => {
+  const item = document.createElement("li");
+  item.textContent = `Level ${formatNumber(index + 1)}: ${formatNumber(experience)} XP`;
+  return item;
+});
+experienceGuideList.replaceChildren(...experienceGuideItems);
+experienceGuideMore.textContent =
+  `Level ${formatNumber(levelExperience.length + 1)}: ${formatNumber(levelMaximumFor(levelExperience.length + 1))} XP, then +125 XP per level.`;
+
+budgetItemForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!budgetItemForm.checkValidity()) {
+    budgetItemForm.reportValidity();
+    return;
+  }
+
+  const item = {
+    name: budgetItemName.value.trim(),
+    price: Math.round(budgetItemPrice.valueAsNumber * 100) / 100,
+    expectedUses: budgetItemUses.valueAsNumber,
+    usefulness: Number(budgetItemUsefulness.value),
+  };
+  if (!isValidBudgetItem(item)) {
+    showBudgetStatus("Check the item name, price, uses, and usefulness rating.", true);
+    return;
+  }
+
+  budgetItems.push(item);
+  const saved = saveBudgetItems();
+  budgetItemForm.reset();
+  renderBudgetItems();
+  if (saved) {
+    showBudgetStatus(`${item.name} was added to your list.`);
+  }
+});
+
+budgetChatForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const goalName = budgetGoalInput.value.trim();
+  if (!goalName) {
+    showBudgetStatus("Type what you hope to afford.", true);
+    return;
+  }
+
+  appendBudgetChatMessage("user-message", `I hope to afford ${goalName}.`);
+  const estimate = estimateBudgetGoal(goalName);
+  if (!estimate) {
+    appendBudgetChatMessage(
+      "helper-message",
+      "I couldn't make a useful local estimate for that yet. Try a common item name, or add it to your list with a price.",
+    );
+    return;
+  }
+
+  appendBudgetChatMessage(
+    "helper-message",
+    `${estimate.explanation}\n${recommendBudgetItems({ name: goalName, price: estimate.price })}`,
+  );
+});
+
+const moneyHelpTopics = [
+  {
+    pattern: /\b(trad(?:e|ing)|buy(?:ing)?(?: and)? sell(?:ing)?|sell(?:ing)?(?: and)? buy(?:ing)?|shares?|stocks?|market simulator|stock market)\b/,
+    reply: "Start with a paper plan or the pretend Market simulator. 1) Choose a company and check its price. 2) Decide how many shares you can afford without using money you need for bills or savings. 3) Use Buy shares to practise purchasing, or enter shares you own and use Sell shares to practise selling. A share's price can go up or down, so never use important or borrowed money. This game uses pretend money and made-up companies, not real investing advice.",
+  },
+  {
+    pattern: /\b(owe|debt|borrow|loan|bill|rent|late payment)\b/,
+    reply: "Write down what is owed and when it is due. Don't borrow money or share account details on your own. Talk with a trusted adult so you can make a safe plan.",
+  },
+  {
+    pattern: /\b(spend|spending|shopping|impulse|buying|buy too much)\b/,
+    reply: "Try writing down what you spend for a week. Before a non-essential purchase, wait a day and check whether it still fits your budget. You could also set a small spending limit.",
+  },
+  {
+    pattern: /\b(save|saving|savings|goal|put aside)\b/,
+    reply: "Choose one savings goal and its price. Set aside a small amount whenever you get money, track your progress, and adjust the amount if it feels too hard.",
+  },
+  {
+    pattern: /\ballowance\b|\bpocket money\b|\bincome\b|\bpaycheck\b|\bearn(?:ing)?s?\b/,
+    reply: "When you get your allowance or other money, decide how much to save first. Then plan how to use the rest, and keep a note of what you spend.",
+  },
+  {
+    pattern: /\b(invest|investment|stocks?|crypto)\b/,
+    reply: "Investments can lose money and can be complicated. Don't invest or share account details without talking it through with a trusted adult first.",
+  },
+];
+const moneyRelatedPattern =
+  /\b(money|cash|finance|financial|budget|balance|cost|price|afford|debt|owe|borrow|loan|bill|payment|allowance|pocket money|income|paycheck|earnings?|bank|saving|savings|spending|invest(?:ment)?|trad(?:e|ing)|buy(?:ing)?|sell(?:ing)?|shares?|stocks?|stock market|market simulator|crypto)\b/;
+const explicitlyUnrelatedPattern =
+  /\b(not (?:about|related to) (?:money|finances?)|not a financial problem|unrelated to (?:money|finances?))\b/;
+
+const getMoneyHelpReply = (question) => {
+  const normalizedQuestion = question.toLocaleLowerCase();
+  if (
+    explicitlyUnrelatedPattern.test(normalizedQuestion) ||
+    !moneyRelatedPattern.test(normalizedQuestion)
+  ) {
+    return "error, please try again.";
+  }
+
+  const topic = moneyHelpTopics.find(({ pattern }) => pattern.test(normalizedQuestion));
+  return topic?.reply ??
+    "Write down how much money you have, what you need to pay for, and what can wait. Make a simple plan, and ask a trusted adult for help if the problem feels difficult or urgent.";
+};
+
+const appendMoneyHelpMessage = (className, message) => {
+  const paragraph = document.createElement("p");
+  paragraph.className = className;
+  paragraph.textContent = message;
+  moneyHelpChatLog.append(paragraph);
+};
+
+moneyHelpForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const question = moneyHelpQuestion.value.trim();
+  if (!question) {
+    return;
+  }
+
+  appendMoneyHelpMessage("user-message", question);
+  appendMoneyHelpMessage("helper-message", getMoneyHelpReply(question));
+  moneyHelpForm.reset();
+});
+
+const updatePlantLevelLeaves = () => {
+  const mutationFlowers = [];
+  const svgNamespace = "http://www.w3.org/2000/svg";
+  const makeCircle = (cx, cy, radius, className) => {
+    const circle = document.createElementNS(svgNamespace, "circle");
+    circle.setAttribute("class", className);
+    circle.setAttribute("cx", String(cx));
+    circle.setAttribute("cy", String(cy));
+    circle.setAttribute("r", String(radius));
+    mutationFlowers.push(circle);
+  };
+
+  const addBluebell = (x, y) => {
+    for (let petal = 0; petal < 5; petal += 1) {
+      const angle = (petal * Math.PI * 2) / 5;
+      makeCircle(
+        x + Math.cos(angle) * 4,
+        y + Math.sin(angle) * 4,
+        3,
+        "plant-mutation-flower-petal",
+      );
+    }
+    makeCircle(x, y, 2, "plant-mutation-flower-center");
+  };
+
+  if (moneyState.plantLevel >= 150) {
+    [[85, 228], [276, 209], [102, 178], [138, 145], [225, 145]].forEach(
+      ([x, y]) => addBluebell(x, y),
+    );
+  }
+
+  plantLevelLeaves.replaceChildren(...mutationFlowers);
+};
+
+const updatePlantProgress = () => {
+  const levelMaximum = levelMaximumFor(moneyState.plantLevel);
+  const experiencePercentage = Math.min((moneyState.plantExperience / levelMaximum) * 100, 100);
+  const stage = plantGrowthStageFor(moneyState.plantLevel);
+  const mutations = unlockedPlantMutations();
+
+  levelLabel.textContent = `Level ${formatNumber(moneyState.plantLevel)}`;
+  xpLabel.textContent =
+    `${formatNumber(moneyState.plantExperience)} / ${formatNumber(levelMaximum)} XP`;
+  experienceBar.setAttribute("aria-valuemax", String(levelMaximum));
+  experienceBar.setAttribute("aria-valuenow", String(moneyState.plantExperience));
+  experienceProgress.style.width = `${experiencePercentage}%`;
+  plantGrowthStageLabel.textContent = `Growth stage: ${stage.label}`;
+  plantUpgradeSummary.textContent =
+    `Sunlight: ${formatNumber(Number(sunlightXpPerMinute().toFixed(1)))} XP/min · ` +
+    `Water/fertiliser: ${formatMultiplier(rootGrowthMultipliers[moneyState.plantUpgrades.rootTier])}` +
+    `${moneyState.plantUpgrades.mycorrhizae ? " + fungi" : ""}` +
+    `${moneyState.plantUpgrades.grafted ? " · Grafting 1.1x" : ""}`;
+  const nextMutation = plantMutations.find(
+    (mutation) => moneyState.plantLevel < mutation.level,
+  );
+  const mutationBonusText = mutations.map((mutation) => {
+    const xpBonus = Math.round((mutation.xpMultiplier - 1) * 100);
+    return `${mutation.label} (+${xpBonus}% XP)`;
+  });
+  plantMutationSummary.textContent = mutations.length
+    ? `${mutationBonusText.join(", ")} unlocked.` +
+      (nextMutation ? ` Next: ${nextMutation.label} at level ${formatNumber(nextMutation.level)}.` : " All mutations unlocked.")
+    : `Next mutation: ${nextMutation.label} at level ${formatNumber(nextMutation.level)}.`;
+  if (
+    Date.now() < moneyState.plantUpgrades.fertilizerBoostUntil
+  ) {
+    plantMutationSummary.textContent += " Super Bloom is doubling XP.";
+  }
+  plantArt.setAttribute("aria-label", `A ${stage.label.toLowerCase()} plant growing in a terracotta pot`);
+  plantGrowthStages.forEach((growthStage) => {
+    plantScene.classList.toggle(
+      `growth-stage-${growthStage.id}`,
+      growthStage.id === stage.id,
+    );
+  });
+  plantMutations.forEach((mutation) => {
+    plantScene.classList.toggle(
+      `mutation-${mutation.id}`,
+      moneyState.plantLevel >= mutation.level,
+    );
+  });
+  updatePlantLevelLeaves();
+};
+
+const awardPlantLevelReward = (level) => {
+  moneyState.credits += 5;
+
+  if (level % 10 === 0) {
+    if (level <= moneyState.lastRewardedPlantMilestone) {
+      return;
+    }
+
+    const rewardType = ((level / 10) - 1) % 3;
+    if (rewardType === 0) {
+      moneyState.tokens += 2;
+    } else if (rewardType === 1) {
+      moneyState.credits += 30;
+    } else {
+      const boostStartedAt = Date.now();
+      moneyState.plantUpgrades.fertilizerBoostStartedAt = boostStartedAt;
+      moneyState.plantUpgrades.fertilizerBoostUntil =
+        boostStartedAt + 60 * 60 * 1000;
+    }
+    moneyState.lastRewardedPlantMilestone = level;
+  } else if (level % 5 === 0) {
+    moneyState.inventory.slowReleasePellets += 1;
+  }
+};
+
+const awardPlantExperience = (
+  experience,
+  source = "deposit",
+  includeTimedBoost = true,
+) => {
+  const adjustedExperience = source === "unmodified"
+    ? experience
+    : Math.round(
+        experience *
+        plantExperienceMultiplier(source, Date.now(), includeTimedBoost),
+      );
+  let remainingExperience = adjustedExperience;
+  let leveledUp = false;
+
+  while (remainingExperience > 0) {
+    const levelMaximum = levelMaximumFor(moneyState.plantLevel);
+    const experienceToNextLevel = levelMaximum - moneyState.plantExperience;
+
+    if (remainingExperience < experienceToNextLevel) {
+      moneyState.plantExperience += remainingExperience;
+      remainingExperience = 0;
+    } else {
+      remainingExperience -= experienceToNextLevel;
+      moneyState.plantLevel += 1;
+      moneyState.plantExperience = 0;
+      awardPlantLevelReward(moneyState.plantLevel);
+      leveledUp = true;
+    }
+  }
+  if (leveledUp) {
+    updateMoneyBalance();
+    renderPlantInventory();
+  }
+  return adjustedExperience;
+};
+
+const awardCreditsForDeposit = (amount) => {
+  accruePassivePlantExperience();
+  const accumulatedDollars =
+    Math.round((moneyState.creditRemainder + amount) * 100) / 100;
+  const earnedCredits = Math.floor(accumulatedDollars);
+
+  moneyState.creditRemainder =
+    Math.round((accumulatedDollars - earnedCredits) * 100) / 100;
+  moneyState.credits += earnedCredits;
+  awardPlantExperience(earnedCredits);
+};
+
+const plantCareOptions = {
+  water: {
+    cost: 20,
+    experience: 20,
+    experienceSource: "watering",
+    duration: 3000,
+    countKey: "wateringUsesToday",
+    effectClass: "is-watering",
+    usesLabel: wateringUsesLabel,
+    verb: "water the plant",
+    useName: "watering",
+  },
+  fertilize: {
+    cost: 50,
+    experience: 50,
+    experienceSource: "fertilizer",
+    duration: 4000,
+    countKey: "fertilizerUsesToday",
+    effectClass: "is-fertilizing",
+    usesLabel: fertilizerUsesLabel,
+    verb: "buy fertilizer",
+    useName: "fertilizer",
+  },
+};
+let plantActionRunning = false;
+
+const updatePlantActionCounters = () => {
+  Object.values(plantCareOptions).forEach((action) => {
+    const usesLeft = Math.max(0, 5 - moneyState[action.countKey]);
+    action.usesLabel.textContent =
+      `${formatNumber(usesLeft)} of ${formatNumber(5)} ${action.useName} uses left today`;
+  });
+};
+
+const showPlantActionNotice = (message, isError = false) => {
+  plantActionNotice.textContent = message;
+  plantActionNotice.hidden = false;
+  plantActionNotice.classList.toggle("is-error", isError);
+};
+
+const startPlantCareAction = (actionName) => {
+  accruePassivePlantExperience();
+  const action = plantCareOptions[actionName];
+  if (!action) {
+    throw new Error(`Unknown plant care action: ${actionName}`);
+  }
+  if (plantActionRunning) {
+    return;
+  }
+
+  resetDailySpendingIfNeeded();
+  if (moneyState[action.countKey] >= 5) {
+    showPlantActionNotice(
+      `You've reached today's limit of 5 ${action.useName} uses.`,
+      true,
+    );
+    return;
+  }
+
+  if (moneyState.credits < action.cost) {
+    const shortfall = action.cost - moneyState.credits;
+    showPlantActionNotice(
+      `You need ${formatNumber(shortfall)} more credit${shortfall === 1 ? "" : "s"} to ${action.verb}.`,
+      true,
+    );
+    return;
+  }
+
+  moneyState.credits -= action.cost;
+  moneyState[action.countKey] += 1;
+  plantActionRunning = true;
+  plantActionNotice.hidden = true;
+  plantScene.classList.add(action.effectClass);
+  plantActionButtons.forEach((button) => {
+    button.disabled = true;
+  });
+  saveMoneyState();
+  updateMoneyBalance();
+  updatePlantActionCounters();
+
+  window.setTimeout(() => {
+    plantScene.classList.remove(action.effectClass);
+    const experienceAwarded = awardPlantExperience(
+      action.experience,
+      action.experienceSource,
+    );
+    plantActionRunning = false;
+    saveMoneyState();
+    updatePlantProgress();
+    plantActionButtons.forEach((button) => {
+      button.disabled = false;
+    });
+    showPlantActionNotice(`Done! Your plant gained ${formatNumber(experienceAwarded)} XP.`);
+  }, action.duration);
+};
+
+const showPlantShopStatus = (message, isError = false) => {
+  plantShopStatus.textContent = message;
+  plantShopStatus.hidden = message === "";
+  plantShopStatus.classList.toggle("is-error", isError);
+};
+
+const setPlantInventoryStatus = (message, isError = false) => {
+  plantInventoryStatus.textContent = message;
+  plantInventoryStatus.hidden = message === "";
+  plantInventoryStatus.classList.toggle("is-error", isError);
+};
+
+const renderPlantInventory = () => {
+  const totalItems = plantInventoryItems.reduce(
+    (total, item) => total + item.getCount(),
+    0,
+  );
+  plantInventoryCount.textContent =
+    `${formatNumber(totalItems)} item${totalItems === 1 ? "" : "s"}`;
+  plantInventoryEmpty.hidden = totalItems > 0;
+  plantInventoryList.hidden = totalItems === 0;
+  if (totalItems === 0) {
+    setPlantInventoryStatus("");
+  }
+
+  const rows = plantInventoryItems.filter((item) => item.getCount() > 0).map((item) => {
+    const count = item.getCount();
+    const row = document.createElement("li");
+    row.className = "plant-inventory-item";
+    const details = document.createElement("div");
+    details.className = "plant-inventory-details";
+    const name = document.createElement("strong");
+    name.textContent = item.name;
+    const description = document.createElement("span");
+    description.textContent = item.description;
+    const quantity = document.createElement("span");
+    quantity.className = "plant-inventory-quantity";
+    quantity.textContent = `Quantity: ${formatNumber(count)}`;
+    details.append(name, description, quantity);
+
+    const useButton = document.createElement("button");
+    useButton.className = "plant-inventory-use-button";
+    useButton.type = "button";
+    useButton.dataset.inventoryItem = item.id;
+    useButton.textContent = "Use";
+    useButton.disabled = count === 0;
+    useButton.setAttribute("aria-label", `Use ${item.name}`);
+    row.append(details, useButton);
+    return row;
+  });
+  plantInventoryList.replaceChildren(...rows);
+};
+
+const usePlantInventoryItem = (itemId) => {
+  const item = plantInventoryItems.find((inventoryItem) => inventoryItem.id === itemId);
+  if (!item) {
+    throw new Error(`Unknown plant inventory item: ${itemId}`);
+  }
+  if (item.getCount() < 1) {
+    setPlantInventoryStatus(`You don't have any ${item.name} to use.`, true);
+    return;
+  }
+
+  accruePassivePlantExperience();
+  item.consume();
+  const now = Date.now();
+  const experience = awardPlantExperience(
+    item.experience,
+    item.source,
+    !item.startsTimedBoost,
+  );
+  if (item.startsTimedBoost) {
+    moneyState.plantUpgrades.fertilizerBoostStartedAt = now;
+    moneyState.plantUpgrades.fertilizerBoostUntil = now + 60 * 60 * 1000;
+  }
+
+  saveMoneyState();
+  updateMoneyBalance();
+  updatePlantProgress();
+  renderPlantShopCatalog();
+  renderPlantInventory();
+  setPlantInventoryStatus(
+    item.startsTimedBoost
+      ? `${item.name} used. Your plant gained ${formatNumber(experience)} XP and double XP is active for 1 hour.`
+      : `${item.name} used. Your plant gained ${formatNumber(experience)} XP.`,
+  );
+};
+
+const plantShopProductState = (product) => {
+  if (product.category === "Fertilisers" && moneyState.plantLevel < 3) {
+    return "level-locked";
+  }
+  if (product.category === "XP multipliers" && moneyState.plantLevel < 7) {
+    return "level-locked";
+  }
+  if (
+    product.fertilizerTier &&
+    product.fertilizerTier > moneyState.plantUpgrades.fertilizerTier + 1
+  ) {
+    return "locked";
+  }
+  if (product.upgrade) {
+    const currentTier = moneyState.plantUpgrades[product.upgrade];
+    if (currentTier >= product.tier) {
+      return "owned";
+    }
+    return product.tier > currentTier + 1 ? "locked" : "available";
+  }
+  if (
+    (product.kind === "mycorrhizae" && moneyState.plantUpgrades.mycorrhizae) ||
+    (product.kind === "grafting" && moneyState.plantUpgrades.grafted)
+  ) {
+    return "owned";
+  }
+  return "available";
+};
+
+const renderPlantShopCatalog = () => {
+  const categories = [...new Set(plantShopProducts.map((product) => product.category))];
+  const sections = categories.map((category) => {
+    const section = document.createElement("section");
+    section.className = "plant-shop-group";
+    const heading = document.createElement("h3");
+    heading.textContent = category;
+    const productGrid = document.createElement("div");
+    productGrid.className = "plant-shop-products";
+
+    plantShopProducts
+      .filter((product) => product.category === category)
+      .forEach((product) => {
+        const card = document.createElement("article");
+        card.className = "plant-upgrade-card";
+        const name = document.createElement("h4");
+        name.textContent = product.name;
+        const description = document.createElement("p");
+        description.textContent = product.description;
+        const price = document.createElement("p");
+        price.className = "plant-upgrade-price";
+        price.textContent = `Price: ${formatNumber(product.price)} credits`;
+        const state = plantShopProductState(product);
+        const stateLabel = document.createElement("p");
+        stateLabel.className = "plant-upgrade-state";
+        const button = document.createElement("button");
+        button.className = "shop-buy-button";
+        button.type = "button";
+
+        if (state === "owned") {
+          stateLabel.textContent = "Purchased";
+          button.textContent = "Purchased";
+          button.disabled = true;
+        } else if (state === "level-locked") {
+          const requiredLevel = product.category === "Fertilisers" ? 3 : 7;
+          stateLabel.textContent = `Unlock this at plant level ${formatNumber(requiredLevel)}.`;
+          button.textContent = `Locked until level ${formatNumber(requiredLevel)}`;
+          button.disabled = true;
+        } else if (state === "locked") {
+          const previousFertilizer = product.fertilizerTier
+            ? plantShopProducts.find(
+                (item) => item.fertilizerTier === product.fertilizerTier - 1,
+              )
+            : null;
+          stateLabel.textContent = previousFertilizer
+            ? `Buy ${previousFertilizer.name} first.`
+            : "Buy the previous upgrade first.";
+          button.textContent = "Locked";
+          button.disabled = true;
+        } else if (moneyState.credits < product.price) {
+          stateLabel.textContent =
+            `Need ${formatNumber(product.price - moneyState.credits)} more credits.`;
+          button.textContent = `Buy for ${formatNumber(product.price)} credits`;
+          button.disabled = true;
+        } else {
+          stateLabel.textContent = "Ready to buy";
+          button.textContent = `Buy for ${formatNumber(product.price)} credits`;
+          button.addEventListener("click", () => purchasePlantShopProduct(product.id));
+        }
+
+        card.replaceChildren(name, description, price, stateLabel, button);
+        productGrid.append(card);
+      });
+
+    section.replaceChildren(heading, productGrid);
+    return section;
+  });
+  plantShopCatalog.replaceChildren(...sections);
+};
+
+const purchasePlantShopProduct = (productId) => {
+  const product = plantShopProducts.find((item) => item.id === productId);
+  if (!product) {
+    throw new Error(`Unknown plant shop product: ${productId}`);
+  }
+
+  accruePassivePlantExperience();
+  const state = plantShopProductState(product);
+  if (state === "owned") {
+    showPlantShopStatus(`${product.name} has already been purchased.`, true);
+    return;
+  }
+  if (state === "level-locked") {
+    const requiredLevel = product.category === "Fertilisers" ? 3 : 7;
+    showPlantShopStatus(
+      `${product.category} unlock when your plant reaches level ${formatNumber(requiredLevel)}.`,
+      true,
+    );
+    return;
+  }
+  if (state === "locked") {
+    const previousFertilizer = product.fertilizerTier
+      ? plantShopProducts.find(
+          (item) => item.fertilizerTier === product.fertilizerTier - 1,
+        )
+      : null;
+    showPlantShopStatus(
+      previousFertilizer
+        ? `Buy ${previousFertilizer.name} first to unlock ${product.name}.`
+        : "Buy the previous upgrade in that row first.",
+      true,
+    );
+    return;
+  }
+  if (moneyState.credits < product.price) {
+    showPlantShopStatus(
+      `You need ${formatNumber(product.price - moneyState.credits)} more credits to buy ${product.name}.`,
+      true,
+    );
+    renderPlantShopCatalog();
+    return;
+  }
+
+  moneyState.credits -= product.price;
+  let purchaseMessage;
+  if (product.inventoryKey) {
+    moneyState.inventory[product.inventoryKey] += 1;
+    purchaseMessage = `${product.name} added to your inventory. Use it when you're ready.`;
+  } else if (product.kind === "mycorrhizae") {
+    moneyState.plantUpgrades.mycorrhizae = true;
+    purchaseMessage = "Mycorrhizae bought. Sunlight and fertiliser XP are now boosted.";
+  } else if (product.kind === "grafting") {
+    moneyState.plantUpgrades.grafted = true;
+    purchaseMessage = "Grafting bought. Your plant now has a permanent 1.1x XP multiplier.";
+  } else if (product.upgrade) {
+    moneyState.plantUpgrades[product.upgrade] = product.tier;
+    if (product.upgrade === "soilTier") {
+      purchaseMessage =
+        `${product.name} bought. Sunlight now gives ${formatNumber(sunlightXpPerMinute())} XP per minute.`;
+    } else {
+      const multiplier = product.upgrade === "rootTier"
+        ? rootGrowthMultipliers[product.tier]
+        : canopyGrowthMultipliers[product.tier];
+      purchaseMessage = `${product.name} bought. Its multiplier is now ${formatMultiplier(multiplier)}.`;
+    }
+  } else {
+    throw new Error(`Plant shop product has no purchase effect: ${product.id}`);
+  }
+
+  if (product.fertilizerTier) {
+    moneyState.plantUpgrades.fertilizerTier = Math.max(
+      moneyState.plantUpgrades.fertilizerTier,
+      product.fertilizerTier,
+    );
+  }
+
+  saveMoneyState();
+  updateMoneyBalance();
+  updatePlantProgress();
+  renderPlantInventory();
+  showPlantShopStatus(purchaseMessage);
+};
+
+const accruePassivePlantExperience = (now = Date.now()) => {
+  const upgrades = moneyState.plantUpgrades;
+  const sunlightInterval = 60 * 1000;
+  const maxOfflineTime = 7 * 24 * 60 * 60 * 1000;
+  const elapsed = now - upgrades.sunlightUpdatedAt;
+  if (elapsed < 0) {
+    upgrades.sunlightUpdatedAt = now;
+    saveMoneyState();
+    return 0;
+  }
+  if (elapsed === 0) {
+    return 0;
+  }
+
+  const processedTime = Math.min(elapsed, maxOfflineTime);
+  const elapsedMinutes = Math.floor(processedTime / sunlightInterval);
+  if (elapsedMinutes === 0) {
+    if (elapsed > maxOfflineTime) {
+      upgrades.sunlightUpdatedAt = now;
+      saveMoneyState();
+    }
+    return 0;
+  }
+
+  const elapsedMs = elapsedMinutes * sunlightInterval;
+  const accrualEnd = upgrades.sunlightUpdatedAt + elapsedMs;
+  const boostStart = Math.max(upgrades.sunlightUpdatedAt, upgrades.fertilizerBoostStartedAt);
+  const boostEnd = Math.min(accrualEnd, upgrades.fertilizerBoostUntil);
+  const boostedMs = Math.max(0, boostEnd - boostStart);
+  const baseRate =
+    sunlightBaseRates[upgrades.soilTier] *
+    plantExperienceMultiplier("sunlight", now, false);
+  const experience = Math.floor(((elapsedMs + boostedMs) / sunlightInterval) * baseRate);
+
+  if (elapsed > maxOfflineTime) {
+    upgrades.sunlightUpdatedAt = now;
+  } else {
+    upgrades.sunlightUpdatedAt += elapsedMs;
+  }
+  if (experience > 0) {
+    awardPlantExperience(experience, "unmodified");
+    updatePlantProgress();
+  }
+  saveMoneyState();
+  return experience;
+};
+
+const updateDailySpending = () => {
+  const allowance = moneyState.allowance;
+  const spent = moneyState.dailySpent;
+  const percentage = (spent / allowance) * 100;
+  const remaining = Math.max(0, allowance - spent);
+  const displayedPercentage = Math.min(percentage, 100);
+
+  dailySpendingSummary.textContent =
+    `Spent today: ${formatMoney(spent)} of ${formatMoney(allowance)}`;
+  dailySpendingMeter.setAttribute("aria-valuenow", String(displayedPercentage));
+  dailySpendingMeter.setAttribute(
+    "aria-valuetext",
+    `${formatMoney(spent)} spent of ${formatMoney(allowance)}`,
+  );
+  dailySpendingProgress.style.width = `${displayedPercentage}%`;
+  dailySpendingProgress.classList.toggle("is-near-limit", percentage >= 75 && percentage < 100);
+  dailySpendingProgress.classList.toggle("is-over-limit", percentage >= 100);
+
+  if (percentage >= 100) {
+    dailyWarning.textContent = spent === allowance
+      ? "You've reached your daily allowance."
+      : `You've exceeded your daily allowance by ${formatMoney(spent - allowance)}.`;
+    dailyWarning.hidden = false;
+  } else if (percentage >= 75) {
+    dailyWarning.textContent =
+      `You've used ${formatNumber(Math.floor(percentage))}% of your daily allowance. ${formatMoney(remaining)} left today.`;
+    dailyWarning.hidden = false;
+  } else {
+    dailyWarning.textContent = "";
+    dailyWarning.hidden = true;
+  }
+};
+
+const resetDailySpendingIfNeeded = () => {
+  const today = todayDateKey();
+  if (moneyState.date === today) {
+    return;
+  }
+
+  moneyState.dailySpent = 0;
+  moneyState.wateringUsesToday = 0;
+  moneyState.fertilizerUsesToday = 0;
+  moneyState.date = today;
+  saveMoneyState();
+  updateDailySpending();
+  updatePlantActionCounters();
+};
+
+const scheduleDailyReset = () => {
+  const now = new Date();
+  const nextMidnight = new Date(now);
+  nextMidnight.setHours(24, 0, 0, 0);
+  window.setTimeout(() => {
+    resetDailySpendingIfNeeded();
+    scheduleDailyReset();
+  }, nextMidnight.getTime() - now.getTime());
+};
+
+const setShopPurchaseStatus = (message, isError = false) => {
+  shopPurchaseStatus.textContent = message;
+  shopPurchaseStatus.hidden = message === "";
+  shopPurchaseStatus.classList.toggle("is-error", isError);
+};
+
+buySpinTokenPackButton.addEventListener("click", () => {
+  if (moneyState.credits < spinTokenPackCost) {
+    const shortfall = spinTokenPackCost - moneyState.credits;
+    setShopPurchaseStatus(
+      `You need ${formatBudgetMoney(shortfall)} more credits to buy one spin token.`,
+      true,
+    );
+    return;
+  }
+
+  moneyState.credits -= spinTokenPackCost;
+  moneyState.tokens += spinTokenPackSize;
+  saveMoneyState();
+  updateMoneyBalance();
+  setShopPurchaseStatus("You bought 1 spin token. Happy spinning!");
+});
+
+let wheelSpinInProgress = false;
+let wheelRotationDegrees = 0;
+const setWheelStatus = (message, isError = false) => {
+  wheelStatus.textContent = message;
+  wheelStatus.classList.toggle("is-error", isError);
+};
+
+const startWheelSpin = () => {
+  if (wheelSpinInProgress) {
+    return;
+  }
+
+  if (moneyState.tokens < tokensPerWheelSpin) {
+    setWheelStatus("You need 1 token to spin. Buy a spin token in the shop first.", true);
+    return;
+  }
+
+  accruePassivePlantExperience();
+  const prize = chooseWheelPrize(Math.floor(Math.random() * wheelRollRange));
+  moneyState.tokens -= tokensPerWheelSpin;
+  let prizeMessage;
+
+  switch (prize.id) {
+    case "growth-tonic":
+      moneyState.inventory.growthTonic += 1;
+      prizeMessage = "You won a Growth Tonic! It was added to your inventory for 1,000 XP.";
+      break;
+    case "credits-400":
+      moneyState.credits += 400;
+      prizeMessage = "You won 400 credits!";
+      break;
+    case "tokens-20":
+      moneyState.tokens += 20;
+      prizeMessage = "You won 20 spin tokens!";
+      break;
+    case "bio-active-soil":
+      moneyState.inventory.bioActiveSoil += 1;
+      prizeMessage = "You won Bio-Active Soil! It was added to your inventory.";
+      break;
+    case "loam-soil":
+      moneyState.betterSoilBags += 1;
+      prizeMessage = "You won a Loam Soil bag! Use it in the plant tab for 200 XP.";
+      break;
+    case "credits-20":
+      moneyState.credits += 20;
+      prizeMessage = "You won 20 credits!";
+      break;
+    case "credits-5":
+      moneyState.credits += 5;
+      prizeMessage = "You won 5 credits!";
+      break;
+    case "tokens-1":
+      moneyState.tokens += 1;
+      prizeMessage = "You won 1 spin token!";
+      break;
+    default:
+      throw new Error(`Unknown wheel prize: ${prize.id}`);
+  }
+
+  updatePlantProgress();
+  saveMoneyState();
+  updateMoneyBalance();
+  renderPlantInventory();
+  wheelSpinInProgress = true;
+  wheelSpinButton.disabled = true;
+  setWheelStatus("The wheel is spinning...");
+
+  const currentAngle = wheelRotationDegrees % 360;
+  const extraTurn = (prize.targetRotation - currentAngle + 360) % 360;
+  wheelRotationDegrees += 360 * 6 + extraTurn;
+  prizeWheel.style.transform = `rotate(${wheelRotationDegrees}deg)`;
+
+  window.setTimeout(() => {
+    wheelSpinInProgress = false;
+    wheelSpinButton.disabled = false;
+    setWheelStatus(prizeMessage);
+  }, 3300);
+};
+
+wheelSpinButton.addEventListener("click", startWheelSpin);
+
+marketModeButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    setMarketMode(button.dataset.marketMode);
+  });
+});
+
+marketStockList.addEventListener("click", (event) => {
+  const target = event.target;
+  if (!(target instanceof Element)) {
+    return;
+  }
+  const button = target.closest("[data-market-action]");
+  if (!(button instanceof HTMLButtonElement)) {
+    return;
+  }
+
+  const card = button.closest("[data-market-asset]");
+  const asset = marketAssets.find(
+    (marketAsset) => marketAsset.id === card?.getAttribute("data-market-asset"),
+  );
+  const quantityInput = card?.querySelector("[data-market-quantity]");
+  if (!asset || !(quantityInput instanceof HTMLInputElement)) {
+    throw new Error("The selected market company is unavailable.");
+  }
+  if (!quantityInput.checkValidity()) {
+    quantityInput.reportValidity();
+    return;
+  }
+
+  const shares = quantityInput.valueAsNumber;
+  if (!Number.isSafeInteger(shares) || shares < 1) {
+    setMarketStatus("Enter a whole number of shares greater than zero.", true);
+    return;
+  }
+
+  const total = Math.round(moneyState.marketPrices[asset.id] * shares * 100) / 100;
+  if (button.dataset.marketAction === "buy") {
+    if (total > moneyState.marketCash) {
+      setMarketStatus("You don't have enough pretend cash for that purchase.", true);
+      return;
+    }
+    moneyState.marketCash =
+      Math.round((moneyState.marketCash - total) * 100) / 100;
+    moneyState.marketHoldings[asset.id] += shares;
+    const purchaseMessage =
+      `Bought ${formatNumber(shares)} share${shares === 1 ? "" : "s"} of ${asset.name} for ${formatMoney(total)}.`;
+    const scenarioMessage = applyRandomMarketScenario(asset);
+    setMarketStatus(
+      scenarioMessage
+        ? `${purchaseMessage} ${scenarioMessage}`
+        : purchaseMessage,
+    );
+  } else if (button.dataset.marketAction === "sell") {
+    if (shares > moneyState.marketHoldings[asset.id]) {
+      setMarketStatus("You don't own enough shares to sell that many.", true);
+      return;
+    }
+    moneyState.marketCash =
+      Math.round((moneyState.marketCash + total) * 100) / 100;
+    moneyState.marketHoldings[asset.id] -= shares;
+    setMarketStatus(
+      `Sold ${formatNumber(shares)} share${shares === 1 ? "" : "s"} of ${asset.name} for ${formatMoney(total)}.`,
+    );
+  } else {
+    throw new Error(`Unknown market action: ${button.dataset.marketAction}`);
+  }
+
+  saveMoneyState();
+  renderMarket();
+});
+
+settingsBackgroundColorInput.addEventListener("change", () => {
+  appSettings.backgroundColor = settingsBackgroundColorInput.value;
+  appSettings.backgroundImage = "";
+  applyAppSettings();
+  saveAppSettings();
+});
+
+musicTrackInput.addEventListener("change", () => {
+  if (activeAudio) {
+    stopMusic();
+  }
+  appSettings.musicTrack = musicTrackInput.value;
+  saveAppSettings();
+});
+
+musicVolumeInput.addEventListener("input", () => {
+  appSettings.musicVolume = musicVolumeInput.valueAsNumber;
+  if (activeAudio) {
+    activeAudio.masterGain.gain.setTargetAtTime(
+      appSettings.musicVolume,
+      activeAudio.context.currentTime,
+      0.04,
+    );
+  }
+});
+
+musicVolumeInput.addEventListener("change", saveAppSettings);
+playMusicButton.addEventListener("click", playSelectedMusic);
+stopMusicButton.addEventListener("click", stopMusic);
+
+dailyAllowanceInput.addEventListener("change", () => {
+  if (!dailyAllowanceInput.checkValidity()) {
+    dailyAllowanceInput.reportValidity();
+    return;
+  }
+
+  moneyState.allowance = dailyAllowanceInput.valueAsNumber;
+  dailyAllowanceInput.value = moneyState.allowance.toFixed(2);
+  saveMoneyState();
+  updateDailySpending();
+});
+
+balanceAmountInputs.forEach((input) => {
+  input.addEventListener("input", () => input.setCustomValidity(""));
+});
+
+balanceButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    resetDailySpendingIfNeeded();
+    const action = button.closest(".balance-action");
+    const amountInput = action.querySelector(".balance-amount");
+
+    if (!amountInput.checkValidity() || !dailyAllowanceInput.checkValidity()) {
+      amountInput.reportValidity();
+      dailyAllowanceInput.reportValidity();
+      return;
+    }
+
+    const change = Number(button.getAttribute("data-balance-change"));
+    const amount = amountInput.valueAsNumber;
+    if (!Number.isFinite(amount) || amount <= 0) {
+      amountInput.setCustomValidity("Enter an amount greater than zero.");
+      amountInput.reportValidity();
+      return;
+    }
+
+    if (
+      change < 0 &&
+      Math.round(amount * 100) > Math.round(moneyState.balance * 100)
+    ) {
+      amountInput.setCustomValidity("The amount can't be more than your current balance.");
+      amountInput.reportValidity();
+      return;
+    }
+
+    if (change > 0) {
+      moneyState.balance = Math.round((moneyState.balance + amount) * 100) / 100;
+      awardCreditsForDeposit(amount);
+    } else {
+      const previousOverage = Math.max(0, moneyState.dailySpent - moneyState.allowance);
+      moneyState.balance = Math.max(0, Math.round((moneyState.balance - amount) * 100) / 100);
+      moneyState.dailySpent = Math.round((moneyState.dailySpent + amount) * 100) / 100;
+      const newOverage = Math.max(0, moneyState.dailySpent - moneyState.allowance);
+      const additionalPenalty = Math.round((newOverage - previousOverage) * 200) / 100;
+      moneyState.credits = Math.round((moneyState.credits - additionalPenalty) * 100) / 100;
+    }
+
+    saveMoneyState();
+    updateMoneyBalance();
+    updatePlantProgress();
+    updateDailySpending();
+  });
+});
+
+plantActionButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    startPlantCareAction(button.getAttribute("data-plant-care"));
+  });
+});
+
+plantInventoryToggle.addEventListener("click", () => {
+  const isExpanded = plantInventoryToggle.getAttribute("aria-expanded") === "true";
+  plantInventoryToggle.setAttribute("aria-expanded", String(!isExpanded));
+  plantInventoryPanel.hidden = isExpanded;
+});
+
+plantInventoryList.addEventListener("click", (event) => {
+  const target = event.target;
+  if (!(target instanceof Element)) {
+    return;
+  }
+  const button = target.closest("[data-inventory-item]");
+  if (!(button instanceof HTMLButtonElement)) {
+    return;
+  }
+  usePlantInventoryItem(button.dataset.inventoryItem);
+});
+
+accruePassivePlantExperience();
+saveMoneyState();
+updateMoneyBalance();
+renderBudgetItems();
+updatePlantProgress();
+renderPlantInventory();
+applyAppSettings();
+setMarketMode("investing");
+renderMarket();
+updateDailySpending();
+updatePlantActionCounters();
+scheduleDailyReset();
+window.setInterval(accruePassivePlantExperience, 60 * 1000);
+window.setInterval(updateMarketPrices, 60 * 1000);
+window.setInterval(payMarketDividends, 30 * 1000);
+document.addEventListener("visibilitychange", () => {
+  resetDailySpendingIfNeeded();
+  if (document.visibilityState === "visible") {
+    accruePassivePlantExperience();
+  }
+});

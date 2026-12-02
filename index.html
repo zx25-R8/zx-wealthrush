@@ -1,20 +1,885 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My App</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <main>
-    <h1>My App</h1>
-    <p class="tagline">Built at the Computhink AI Coding Camp.</p>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="WealthRush helps teens and adults build practical money skills."
+    />
+    <title>WealthRush — Learn to grow your money</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=20261202-15" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="brand-lockup">
+        <button
+          class="brand"
+          type="button"
+          data-view-target="home-view"
+          aria-pressed="true"
+          aria-label="Show WealthRush home"
+        >
+          <span class="brand-mark" aria-hidden="true">w</span>
+          wealthrush
+        </button>
+      </div>
+      <div class="header-actions">
+        <button
+          class="header-tab"
+          type="button"
+          data-view-target="new-view"
+          aria-pressed="false"
+          aria-label="Open blank tab"
+          title="Click me"
+        >
+          <span class="header-tab-label">Click me</span>
+          <span class="header-tab-arrow" aria-hidden="true">↓</span>
+        </button>
+        <div class="money-balance header-money-balance" aria-label="Current money and credit balance">
+          <div class="header-balance-row">
+            <small>My money</small>
+            <strong id="header-money-balance">$0.00</strong>
+          </div>
+          <div class="header-balance-row">
+            <small>Credits</small>
+            <strong id="header-credits">0</strong>
+          </div>
+        </div>
+        <button
+          class="header-tab header-help-tab"
+          type="button"
+          data-view-target="how-to-use-view"
+          aria-pressed="false"
+          aria-label="How to use this website"
+          title="How to use this website"
+        >
+          <span class="header-tab-label">How to use</span>
+          <span class="header-tab-arrow" aria-hidden="true">?</span>
+        </button>
+      </div>
+    </header>
 
-    <!-- Your app goes here. Build it one Must at a time with Copilot. -->
-  </main>
+    <main id="home-view" data-page-view>
+      <section class="hero">
+        <div class="hero-copy">
+          <button
+            class="money-tab"
+            type="button"
+            data-view-target="blank-view"
+            aria-pressed="false"
+          >
+            <svg class="plant-tab-icon" viewBox="0 0 72 80" aria-hidden="true">
+              <path d="M36 58V27" fill="none" stroke="#3f704a" stroke-width="5" stroke-linecap="round" />
+              <path d="M36 40C22 23 14 24 10 29c3 12 13 18 26 17M36 33c11-18 20-18 25-13-2 12-11 20-25 23" fill="#8caf70" stroke="#47734e" stroke-width="2.5" stroke-linejoin="round" />
+              <path d="M14 56h44l-5 18H19z" fill="#b96f43" stroke="#8e5637" stroke-width="2.5" stroke-linejoin="round" />
+              <rect x="11" y="55" width="50" height="7" rx="2" fill="#d28a58" stroke="#8e5637" stroke-width="2.5" />
+            </svg>
+            <span class="money-tab-copy">
+              <strong>Open plant tab</strong>
+              <small>Grow your money skills</small>
+            </span>
+            <span class="money-tab-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button
+            class="money-tab planner-tab"
+            type="button"
+            data-view-target="budget-view"
+            aria-pressed="false"
+          >
+            <span class="budget-tab-icon" aria-hidden="true">$</span>
+            <span class="money-tab-copy">
+              <strong>Budget planner</strong>
+              <small>Plan what's the best option</small>
+            </span>
+            <span class="money-tab-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button
+            class="money-tab money-help-tab"
+            type="button"
+            data-view-target="money-help-view"
+            aria-pressed="false"
+          >
+            <span class="budget-tab-icon" aria-hidden="true">?</span>
+            <span class="money-tab-copy">
+              <strong>Money help</strong>
+              <small>Get money tips</small>
+            </span>
+            <span class="money-tab-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button
+            class="money-tab shop-tab"
+            type="button"
+            data-view-target="shop-view"
+            aria-pressed="false"
+          >
+            <svg class="shop-tab-image" viewBox="0 0 160 72" aria-hidden="true">
+              <rect x="2" y="2" width="156" height="68" rx="6" fill="#ead7ad" stroke="#704a2d" stroke-width="3" />
+              <path d="M20 31 32 10h96l12 21z" fill="#70402d" stroke="#4d3021" stroke-width="2" />
+              <text x="80" y="26" text-anchor="middle" fill="#f4e3bf" font-family="Georgia, serif" font-size="9" font-weight="700">SHOP</text>
+              <rect x="28" y="30" width="104" height="34" fill="#c9955d" stroke="#704a2d" stroke-width="2" />
+              <rect x="28" y="31" width="104" height="12" fill="#f3e5c4" />
+              <path d="M28 31h12v12H28zm24 0h12v12H52zm24 0h12v12H76zm24 0h12v12h-12zm24 0h8v12h-8z" fill="#98483a" />
+              <rect x="42" y="46" width="20" height="18" fill="#70402d" stroke="#f3e5c4" stroke-width="2" />
+              <rect x="94" y="47" width="25" height="14" fill="#a8c6c2" stroke="#70402d" stroke-width="2" />
+              <path d="M106.5 47v14M94 54h25" stroke="#704a2d" stroke-width="1.5" />
+            </svg>
+            <span class="money-tab-copy">
+              <strong>Store</strong>
+              <small>Browse and spend credits</small>
+            </span>
+          </button>
+          <button
+            class="money-tab wheel-tab"
+            type="button"
+            data-view-target="wheel-view"
+            aria-pressed="false"
+          >
+            <svg class="wheel-tab-icon" viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="25" r="18" fill="#ead7ad" stroke="#704a2d" stroke-width="3" />
+              <path d="M24 7v36M6 25h36M11 12l26 26M37 12 11 38" stroke="#98483a" stroke-width="2" />
+              <circle cx="24" cy="25" r="4" fill="#d0a15e" stroke="#704a2d" stroke-width="2" />
+              <path d="m24 1-5 9h10z" fill="#98483a" />
+            </svg>
+            <span class="money-tab-copy">
+              <strong>Prize wheel</strong>
+              <small>Use 1 token to spin</small>
+            </span>
+          </button>
+          <button
+            class="money-tab market-tab"
+            type="button"
+            data-view-target="market-view"
+            aria-pressed="false"
+          >
+            <span class="budget-tab-icon" aria-hidden="true">↗</span>
+            <span class="money-tab-copy">
+              <strong>Market</strong>
+              <small>Invest or trade</small>
+            </span>
+          </button>
+          <button
+            class="money-tab settings-tab"
+            type="button"
+            data-view-target="settings-view"
+            aria-pressed="false"
+          >
+            <span class="budget-tab-icon" aria-hidden="true">⚙</span>
+            <span class="money-tab-copy">
+              <strong>Settings</strong>
+              <small>Choose your style</small>
+            </span>
+          </button>
+          <button
+            class="money-tab music-tab"
+            type="button"
+            data-view-target="music-view"
+            aria-pressed="false"
+          >
+            <span class="budget-tab-icon" aria-hidden="true">♪</span>
+            <span class="money-tab-copy">
+              <strong>Music</strong>
+              <small>Play a sound</small>
+            </span>
+          </button>
+        </div>
 
-  <script src="script.js"></script>
-</body>
+        <div class="home-focus">
+          <h1>Money skills start here</h1>
+          <p>Plan your allowance, track daily spending, learn to save, and learn to grow your money.</p>
+        </div>
+
+        <div class="visual" role="img" aria-label="A green dollar sign inside a circle">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="scene">
+            <span class="sun-dot" aria-hidden="true"></span>
+            <span class="sparkle sparkle-one" aria-hidden="true">✳</span>
+            <span class="sparkle sparkle-two" aria-hidden="true">✦</span>
+            <svg class="dollar-art" viewBox="0 0 300 300" aria-hidden="true">
+              <text x="150" y="221" text-anchor="middle" fill="#47734e" font-family="Georgia, serif" font-size="190" font-weight="700">$</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+    </main>
+    <main id="blank-view" class="plant-view" data-page-view aria-label="Plant in a pot" hidden>
+      <aside class="experience-guide" aria-labelledby="experience-guide-title">
+        <h2 id="experience-guide-title">XP needed for each level</h2>
+        <ol id="experience-guide-list"></ol>
+        <p id="experience-guide-more"></p>
+      </aside>
+      <div class="sapling-content">
+        <button
+          class="plant-home-button"
+          type="button"
+          data-view-target="home-view"
+          aria-pressed="false"
+          aria-label="Go to home page"
+        >
+          <span aria-hidden="true">←</span> Home
+        </button>
+        <div class="experience-card">
+          <div class="experience-heading">
+            <span id="sapling-level">Level 1</span>
+            <span id="sapling-xp">0 / 100 XP</span>
+          </div>
+          <div
+            id="experience-bar"
+            class="experience-bar"
+            role="progressbar"
+            aria-label="Sapling experience"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div id="experience-progress" class="experience-progress"></div>
+          </div>
+          <div class="plant-progression-summary" aria-live="polite">
+            <p id="plant-growth-stage">Growth stage: Seed</p>
+            <p id="plant-upgrade-summary">Sunlight: 1 XP per minute · Credits: 1 per click</p>
+            <p id="plant-mutation-summary">Next mutation: Variegated leaves at level 25.</p>
+          </div>
+        </div>
+        <div class="plant-scene" id="plant-scene">
+          <svg
+            class="plant-art"
+            id="plant-art"
+            viewBox="0 0 360 420"
+            role="img"
+            aria-label="A green plant growing in a terracotta pot filled with soil"
+          >
+            <ellipse cx="180" cy="372" rx="118" ry="18" fill="#dbe3d0" />
+            <path d="M118 282h124l-15 78c-3 14-15 24-29 24h-36c-14 0-26-10-29-24z" fill="#b96f43" />
+            <path d="M128 292h104l-5 23H133z" fill="#d28a58" />
+            <ellipse cx="180" cy="290" rx="62" ry="15" fill="#6f4a32" />
+            <ellipse cx="180" cy="287" rx="53" ry="10" fill="#5a3b29" />
+            <g fill="#9a704f">
+              <circle cx="150" cy="284" r="3.5" />
+              <circle cx="168" cy="290" r="3" />
+              <circle cx="190" cy="284" r="3.5" />
+              <circle cx="207" cy="291" r="3" />
+              <circle cx="216" cy="281" r="2.5" />
+            </g>
+            <g id="plant-growth">
+              <g fill="none" stroke="#3f704a" stroke-width="9" stroke-linecap="round">
+                <path d="M180 285c-1-55 1-105 3-140" />
+                <path d="M181 245c-24-19-41-30-58-38" />
+                <path d="M182 222c20-18 35-27 51-35" />
+                <path d="M182 190c-15-16-28-24-41-30" />
+              </g>
+              <g fill="#6e9b63" stroke="#47734e" stroke-width="3">
+                <path d="M123 207c-23-5-36 5-42 24 20 7 36 2 42-24z" />
+                <path d="M233 187c22-6 36 3 43 22-19 8-36 5-43-22z" />
+                <path d="M141 160c-19-7-34 1-41 18 17 9 33 6 41-18z" />
+                <path d="M182 145c-16-15-32-13-44 0 12 16 29 18 44 0z" />
+                <path d="M183 145c15-14 30-12 42 1-11 15-28 16-42-1z" />
+              </g>
+              <g id="plant-level-leaves"></g>
+              <g class="plant-mutation-art mutation-variegated-art" fill="none" stroke="#e8f1b6" stroke-width="2.5" stroke-linecap="round">
+                <path d="M88 228Q104 218 119 210M237 187Q251 183 266 204M108 176Q123 168 139 160" />
+              </g>
+              <g class="plant-mutation-art mutation-glowing-art">
+                <g fill="#f3a5bb" stroke="#9e5571" stroke-width="2">
+                  <circle cx="142" cy="142" r="7" />
+                  <circle cx="136" cy="136" r="5" />
+                  <circle cx="148" cy="136" r="5" />
+                  <circle cx="136" cy="148" r="5" />
+                  <circle cx="148" cy="148" r="5" />
+                  <circle cx="232" cy="177" r="7" />
+                  <circle cx="226" cy="171" r="5" />
+                  <circle cx="238" cy="171" r="5" />
+                  <circle cx="226" cy="183" r="5" />
+                  <circle cx="238" cy="183" r="5" />
+                </g>
+                <circle cx="142" cy="142" r="3" fill="#f8e98b" />
+                <circle cx="232" cy="177" r="3" fill="#f8e98b" />
+              </g>
+              <g class="plant-mutation-art mutation-golden-art">
+                <path d="M129 186q-5-9-12-10m119-2q8-10 15-10m-75-33q-1-10 4-16" fill="none" stroke="#47734e" stroke-width="3" />
+                <circle cx="116" cy="174" r="9" fill="#e7b83f" stroke="#9f7020" stroke-width="2" />
+                <circle cx="263" cy="164" r="9" fill="#e7b83f" stroke="#9f7020" stroke-width="2" />
+                <circle cx="180" cy="145" r="9" fill="#e7b83f" stroke="#9f7020" stroke-width="2" />
+              </g>
+            </g>
+          </svg>
+          <button
+            id="plant-inventory-toggle"
+            class="plant-inventory-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="plant-inventory-panel"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 7V5.8a4 4 0 0 1 8 0V7" />
+              <path d="M6 8.5c0-1 .8-1.8 1.8-1.8h8.4c1 0 1.8.8 1.8 1.8l1 10.1c.1 1-.7 1.9-1.7 1.9H6.7c-1 0-1.8-.9-1.7-1.9z" />
+              <path d="M8 11h8v4H8zM8 17h2" />
+            </svg>
+            <span>Inventory</span>
+            <span id="plant-inventory-count" class="plant-inventory-count">0 items</span>
+          </button>
+          <section id="plant-inventory-panel" class="plant-inventory-panel" aria-labelledby="plant-inventory-title" hidden>
+            <h2 id="plant-inventory-title">Inventory</h2>
+            <p id="plant-inventory-empty" class="plant-inventory-empty">0 items</p>
+            <ul id="plant-inventory-list" class="plant-inventory-list"></ul>
+            <p id="plant-inventory-status" class="plant-inventory-status" role="status" aria-live="polite" hidden></p>
+          </section>
+          <div class="plant-effect watering-effect" aria-hidden="true">
+            <svg class="watering-can-art" viewBox="0 0 160 125">
+              <path d="M108 42c39-16 48 52 4 52" fill="none" stroke="#47734e" stroke-width="8" stroke-linecap="round" />
+              <path d="M70 52 25 28 11 37l52 37" fill="#77a7a0" stroke="#386f6b" stroke-width="5" stroke-linejoin="round" />
+              <path d="m8 32-6 5 8 7" fill="#386f6b" />
+              <rect x="57" y="46" width="70" height="62" rx="13" fill="#77a7a0" stroke="#386f6b" stroke-width="5" />
+              <path d="M73 40h38v13H73z" fill="#9bc5b7" stroke="#386f6b" stroke-width="4" />
+              <path d="M69 79h46" stroke="#d7eee0" stroke-width="5" stroke-linecap="round" />
+            </svg>
+            <svg class="water-stream-art" viewBox="0 0 100 180">
+              <path d="M8 3c13 28 34 43 37 75s17 58 34 95" fill="none" stroke="#78bde1" stroke-width="9" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="220" />
+              <circle cx="24" cy="53" r="5" fill="#9bd8f2" />
+              <circle cx="57" cy="111" r="4" fill="#9bd8f2" />
+              <circle cx="67" cy="145" r="5" fill="#9bd8f2" />
+            </svg>
+          </div>
+          <div class="plant-effect fertilizer-effect" aria-hidden="true">
+            <svg class="fertilizer-bag-art" viewBox="0 0 110 130">
+              <path d="m28 23 54-7 14 92-79 9-7-84z" fill="#c59a62" stroke="#845f37" stroke-width="5" stroke-linejoin="round" />
+              <path d="m28 23 8 14 42-5 4-16" fill="#e1c38f" stroke="#845f37" stroke-width="4" stroke-linejoin="round" />
+              <path d="m36 60 43-5" stroke="#845f37" stroke-width="4" />
+              <text x="58" y="80" text-anchor="middle" fill="#684b2d" font-family="Georgia, serif" font-size="12" font-weight="700">FEED</text>
+              <circle cx="49" cy="95" r="5" fill="#684b2d" />
+              <circle cx="65" cy="93" r="5" fill="#684b2d" />
+              <circle cx="57" cy="106" r="5" fill="#684b2d" />
+            </svg>
+            <svg class="fertilizer-grains-art" viewBox="0 0 100 180">
+              <circle cx="24" cy="4" r="4" />
+              <circle cx="50" cy="16" r="5" />
+              <circle cx="73" cy="5" r="3.5" />
+              <circle cx="39" cy="34" r="3.5" />
+              <circle cx="66" cy="43" r="4" />
+              <circle cx="18" cy="49" r="3" />
+              <circle cx="49" cy="64" r="4" />
+              <circle cx="80" cy="73" r="3.5" />
+            </svg>
+          </div>
+        </div>
+        <section class="plant-care" aria-label="Plant care">
+          <div class="plant-care-actions">
+            <div class="plant-care-option">
+              <button id="water-plant" class="plant-care-button" type="button" data-plant-care="water">
+                <strong>Water plant</strong>
+                <span>20 credits</span>
+              </button>
+              <span id="watering-uses" class="plant-care-uses">5 of 5 uses left today</span>
+            </div>
+            <div class="plant-care-option">
+              <button id="fertilize-plant" class="plant-care-button" type="button" data-plant-care="fertilize">
+                <strong>Add fertilizer</strong>
+                <span>50 credits</span>
+              </button>
+              <span id="fertilizer-uses" class="plant-care-uses">5 of 5 uses left today</span>
+            </div>
+          </div>
+          <p id="plant-care-notice" class="plant-care-notice" role="status" aria-live="polite" hidden></p>
+        </section>
+      </div>
+    </main>
+    <main id="budget-view" class="budget-view" data-page-view aria-label="Budget planner" hidden>
+      <button
+        class="plant-home-button"
+        type="button"
+        data-view-target="home-view"
+        aria-pressed="false"
+        aria-label="Go back to home page"
+      >
+        <span aria-hidden="true">←</span> Home
+      </button>
+      <div class="budget-content">
+        <h1>Budget planner</h1>
+        <p class="budget-intro">
+          Add things you want, then ask the local helper to compare them with your balance.
+          Your list stays on this device.
+        </p>
+        <div class="budget-layout">
+          <section class="planner-card" aria-labelledby="budget-list-title">
+            <h2 id="budget-list-title">Things I want</h2>
+            <p class="planner-help">
+              Add a price, how many times you expect to use it, and how useful it is to you.
+            </p>
+            <form id="budget-item-form" class="budget-item-form">
+              <div class="budget-field budget-field-wide">
+                <label for="budget-item-name">Item name</label>
+                <input id="budget-item-name" type="text" maxlength="60" required autocomplete="off" />
+              </div>
+              <div class="budget-field">
+                <label for="budget-item-price">Price ($)</label>
+                <input id="budget-item-price" type="number" min="0.01" step="0.01" required />
+              </div>
+              <div class="budget-field">
+                <label for="budget-item-uses">Expected uses</label>
+                <input id="budget-item-uses" type="number" min="1" step="1" required />
+              </div>
+              <div class="budget-field budget-field-wide">
+                <label for="budget-item-usefulness">Usefulness to me</label>
+                <select id="budget-item-usefulness" required>
+                  <option value="1">1 - A little useful</option>
+                  <option value="2">2</option>
+                  <option value="3" selected>3 - Quite useful</option>
+                  <option value="4">4</option>
+                  <option value="5">5 - Very useful</option>
+                </select>
+              </div>
+              <button class="planner-button budget-field-wide" type="submit">Add to my list</button>
+            </form>
+            <p id="budget-status" class="budget-status" role="status" aria-live="polite" hidden></p>
+            <ul id="budget-item-list" class="budget-item-list"></ul>
+          </section>
+
+          <section class="planner-card" aria-labelledby="budget-helper-title">
+            <h2 id="budget-helper-title">Budget chat helper</h2>
+            <p class="planner-help">
+              This on-device helper uses simple rules and your list, not other websites.
+              Its price estimates are rough guesses; real prices can vary.
+            </p>
+            <p id="budget-chat-balance" class="budget-chat-balance">Your current balance is $0.00.</p>
+            <form id="budget-chat-form" class="budget-chat-form">
+              <label for="budget-goal">What are you hoping to afford?</label>
+              <input
+                id="budget-goal"
+                type="text"
+                maxlength="60"
+                placeholder="For example: backpack"
+                required
+                autocomplete="off"
+              />
+              <button class="planner-button" type="submit">Ask the helper</button>
+            </form>
+            <div id="budget-chat-log" class="budget-chat-log" role="log" aria-live="polite" aria-relevant="additions">
+              <p class="helper-message">
+                Hi! Add a few things to your list, choose one you hope to afford, and I'll compare its price with your balance.
+              </p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <main id="money-help-view" class="money-help-view" data-page-view aria-label="Money help" hidden>
+      <button
+        class="plant-home-button"
+        type="button"
+        data-view-target="home-view"
+        aria-pressed="false"
+        aria-label="Go back to home page"
+      >
+        <span aria-hidden="true">←</span> Home
+      </button>
+      <div class="money-help-content">
+        <h1>Money help</h1>
+        <p class="budget-intro">
+          Describe a money problem to get simple tips from the on-device helper.
+        </p>
+        <section class="planner-card money-help-card" aria-labelledby="money-help-title">
+          <h2 id="money-help-title">Money tips chat</h2>
+          <p class="planner-help">
+          This helper uses simple rules and doesn't send your message to other websites.
+            Don't include your name, address, passwords, or bank details.
+          </p>
+          <form id="money-help-form" class="money-help-form">
+            <label for="money-help-question">What money problem are you facing?</label>
+            <textarea id="money-help-question" rows="4" maxlength="600" required></textarea>
+            <button class="planner-button" type="submit">Get money tips</button>
+          </form>
+          <div
+            id="money-help-chat-log"
+            class="budget-chat-log"
+            role="log"
+            aria-live="polite"
+            aria-relevant="additions"
+          >
+            <p class="helper-message">
+              I can share simple tips about saving, spending, allowance, budgeting, or practising buying and selling shares.
+              For big money worries, talk with a trusted adult.
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
+    <main id="shop-view" class="shop-view" data-page-view aria-label="Store" hidden>
+      <button
+        class="plant-home-button"
+        type="button"
+        data-view-target="home-view"
+        aria-pressed="false"
+        aria-label="Go back to home page"
+      >
+        <span aria-hidden="true">←</span> Home
+      </button>
+      <div class="shop-interior">
+        <header class="shop-sign">
+          <p class="shop-kicker">WealthRush Mercantile</p>
+          <h1>The Old-Time Shop</h1>
+          <p>Choose plant upgrades or buy tokens for your prize-wheel spins.</p>
+        </header>
+        <div class="shop-wallet">
+          <p>Credits: <strong id="shop-credit-balance">0</strong></p>
+          <p>Spin tokens: <strong id="shop-token-balance">0</strong></p>
+        </div>
+        <article class="shop-product-card" aria-labelledby="spin-token-product-title">
+          <span class="shop-product-mark" aria-hidden="true">1</span>
+          <h2 id="spin-token-product-title">1 spin token</h2>
+          <p>One token is enough for one spin of the prize wheel.</p>
+          <p class="shop-product-price">Price: 10 credits</p>
+          <button id="buy-spin-token-pack" class="shop-buy-button" type="button">
+            Buy 1 token for 10 credits
+          </button>
+          <p id="shop-purchase-status" class="shop-purchase-status" role="status" aria-live="polite" hidden></p>
+        </article>
+        <section class="plant-shop-section" aria-labelledby="plant-shop-title">
+          <h2 id="plant-shop-title">Plant Upgrade Shelves</h2>
+          <p>Spend credits to grow your plant faster. Sunlight XP builds while you are away, up to 7 days. Upgrades are saved on this device.</p>
+          <div id="plant-shop-catalog" class="plant-shop-catalog"></div>
+          <p id="plant-shop-status" class="plant-shop-status" role="status" aria-live="polite" hidden></p>
+        </section>
+      </div>
+    </main>
+    <main id="wheel-view" class="wheel-view" data-page-view aria-label="Prize wheel" hidden>
+      <button
+        class="plant-home-button"
+        type="button"
+        data-view-target="home-view"
+        aria-pressed="false"
+        aria-label="Go back to home page"
+      >
+        <span aria-hidden="true">←</span> Home
+      </button>
+      <div class="wheel-content">
+        <h1>Prize wheel</h1>
+        <p class="wheel-intro">Each spin costs 1 token. Spin as often as you have tokens.</p>
+        <div class="wheel-wallet">
+          <p>Spin tokens: <strong id="wheel-token-balance">0</strong></p>
+        </div>
+        <div class="wheel-layout">
+          <div class="wheel-stage">
+            <span class="wheel-pointer" aria-hidden="true"></span>
+            <div
+              id="prize-wheel"
+              class="prize-wheel"
+              role="img"
+              aria-label="Prize wheel with eight equal sections: Growth Tonic for 1,000 XP, 400 credits, 20 tokens, Bio-Active Soil, Loam Soil, 20 credits, 1 token, and 5 credits"
+            >
+              <span class="wheel-reward wheel-reward-growth-tonic" aria-hidden="true">
+                <svg viewBox="0 0 40 40">
+                  <path d="M15 5h10v7l4 4v17H11V16l4-4z" fill="#9ab77e" stroke="#3b5136" stroke-width="2" stroke-linejoin="round" />
+                  <path d="M15 5h10v5H15zM12 19h16v11H12z" fill="#d8e29b" stroke="#3b5136" stroke-width="2" />
+                  <path d="M17 25c1-5 5-7 8-7-1 5-4 8-8 7z" fill="#6e9b63" />
+                </svg>
+                <strong>1,000 XP</strong>
+                <small>Growth Tonic</small>
+              </span>
+              <span class="wheel-reward wheel-reward-credit-400" aria-hidden="true">
+                <svg viewBox="0 0 40 40">
+                  <circle cx="20" cy="20" r="15" fill="#f3d16b" stroke="#704a2d" stroke-width="2.5" />
+                  <circle cx="20" cy="20" r="11" fill="none" stroke="#a57735" stroke-width="1.5" />
+                  <text x="20" y="26" text-anchor="middle" fill="#704a2d" font-size="18" font-weight="700">¢</text>
+                </svg>
+                <strong>+400</strong>
+                <small>Credits</small>
+              </span>
+              <span class="wheel-reward wheel-reward-tokens-20" aria-hidden="true">
+                <svg viewBox="0 0 40 40">
+                  <circle cx="20" cy="20" r="15" fill="#f3d16b" stroke="#345467" stroke-width="2.5" />
+                  <circle cx="20" cy="20" r="11" fill="none" stroke="#527b8b" stroke-width="1.5" />
+                  <path d="m20 10 2.8 6 6.5.8-4.8 4.5 1.2 6.4-5.7-3.2-5.7 3.2 1.2-6.4-4.8-4.5 6.5-.8z" fill="#527b8b" />
+                </svg>
+                <strong>+20</strong>
+                <small>Tokens</small>
+              </span>
+              <span class="wheel-reward wheel-reward-bio-active" aria-hidden="true">
+                <svg viewBox="0 0 40 40">
+                  <path d="M12 14h16l-2 19H14z" fill="#789666" stroke="#3b5136" stroke-width="2" stroke-linejoin="round" />
+                  <path d="M11 12h18v5H11z" fill="#9ab77e" stroke="#3b5136" stroke-width="2" />
+                  <path d="M20 14c-7-5-5-10-2-10 3 0 3 5 2 10Zm1 0c1-7 6-9 8-6 1 3-3 6-8 6Z" fill="#d8e29b" stroke="#456542" stroke-width="1.5" />
+                </svg>
+                <strong>+500 XP</strong>
+                <small>Bio-Active</small>
+              </span>
+              <span class="wheel-reward wheel-reward-loam" aria-hidden="true">
+                <svg viewBox="0 0 40 40">
+                  <path d="M12 14h16l-2 19H14z" fill="#b77b45" stroke="#573d26" stroke-width="2" stroke-linejoin="round" />
+                  <path d="M11 12h18v5H11z" fill="#d7a564" stroke="#573d26" stroke-width="2" />
+                  <path d="M20 14c-7-5-5-10-2-10 3 0 3 5 2 10Zm1 0c1-7 6-9 8-6 1 3-3 6-8 6Z" fill="#82a96b" stroke="#456542" stroke-width="1.5" />
+                </svg>
+                <strong>Loam</strong>
+                <small>Soil bag</small>
+              </span>
+              <span class="wheel-reward wheel-reward-credit-20" aria-hidden="true">
+                <svg viewBox="0 0 40 40">
+                  <circle cx="20" cy="20" r="15" fill="#f3d16b" stroke="#704a2d" stroke-width="2.5" />
+                  <circle cx="20" cy="20" r="11" fill="none" stroke="#a57735" stroke-width="1.5" />
+                  <text x="20" y="26" text-anchor="middle" fill="#704a2d" font-size="18" font-weight="700">¢</text>
+                </svg>
+                <strong>+20</strong>
+                <small>Credits</small>
+              </span>
+              <span class="wheel-reward wheel-reward-tokens-1" aria-hidden="true">
+                <svg viewBox="0 0 40 40">
+                  <circle cx="20" cy="20" r="15" fill="#f3d16b" stroke="#345467" stroke-width="2.5" />
+                  <circle cx="20" cy="20" r="11" fill="none" stroke="#527b8b" stroke-width="1.5" />
+                  <path d="m20 10 2.8 6 6.5.8-4.8 4.5 1.2 6.4-5.7-3.2-5.7 3.2 1.2-6.4-4.8-4.5 6.5-.8z" fill="#527b8b" />
+                </svg>
+                <strong>+1</strong>
+                <small>Token</small>
+              </span>
+              <span class="wheel-reward wheel-reward-credit-5" aria-hidden="true">
+                <svg viewBox="0 0 40 40">
+                  <circle cx="20" cy="20" r="15" fill="#f3d16b" stroke="#704a2d" stroke-width="2.5" />
+                  <circle cx="20" cy="20" r="11" fill="none" stroke="#a57735" stroke-width="1.5" />
+                  <text x="20" y="26" text-anchor="middle" fill="#704a2d" font-size="18" font-weight="700">¢</text>
+                </svg>
+                <strong>+5</strong>
+                <small>Credits</small>
+              </span>
+              <span class="prize-wheel-hub" aria-hidden="true">SPIN</span>
+            </div>
+          </div>
+          <section class="wheel-prize-list" aria-labelledby="wheel-prize-title">
+            <h2 id="wheel-prize-title">Prize chances, rarest to most common</h2>
+            <ul>
+              <li class="prize-growth-tonic prize-has-icon">
+                <svg class="wheel-prize-list-icon" viewBox="0 0 40 40" aria-hidden="true">
+                  <path d="M15 5h10v7l4 4v17H11V16l4-4z" fill="#9ab77e" stroke="#3b5136" stroke-width="2" stroke-linejoin="round" />
+                  <path d="M15 5h10v5H15zM12 19h16v11H12z" fill="#d8e29b" stroke="#3b5136" stroke-width="2" />
+                  <path d="M17 25c1-5 5-7 8-7-1 5-4 8-8 7z" fill="#6e9b63" />
+                </svg>
+                <span>Growth Tonic (1,000 XP)</span><strong>0.7%</strong>
+              </li>
+              <li class="prize-credit-400 prize-has-icon">
+                <svg class="wheel-prize-list-icon" viewBox="0 0 40 40" aria-hidden="true">
+                  <circle cx="20" cy="20" r="15" fill="#f3d16b" stroke="#704a2d" stroke-width="2.5" />
+                  <circle cx="20" cy="20" r="11" fill="none" stroke="#a57735" stroke-width="1.5" />
+                  <text x="20" y="26" text-anchor="middle" fill="#704a2d" font-size="18" font-weight="700">¢</text>
+                </svg>
+                <span>400 credits</span><strong>0.7%</strong>
+              </li>
+              <li class="prize-tokens-20 prize-has-icon">
+                <svg class="wheel-prize-list-icon" viewBox="0 0 40 40" aria-hidden="true">
+                  <circle cx="20" cy="20" r="15" fill="#f3d16b" stroke="#345467" stroke-width="2.5" />
+                  <circle cx="20" cy="20" r="11" fill="none" stroke="#527b8b" stroke-width="1.5" />
+                  <path d="m20 10 2.8 6 6.5.8-4.8 4.5 1.2 6.4-5.7-3.2-5.7 3.2 1.2-6.4-4.8-4.5 6.5-.8z" fill="#527b8b" />
+                </svg>
+                <span>20 spin tokens</span><strong>0.7%</strong>
+              </li>
+              <li class="prize-bio-active"><span>Bio-Active Soil (500 XP)</span><strong>1%</strong></li>
+              <li class="prize-loam"><span>Loam Soil bag (200 XP)</span><strong>2.4%</strong></li>
+              <li class="prize-credit-20"><span>20 credits</span><strong>12.2%</strong></li>
+              <li class="prize-tokens"><span>1 spin token</span><strong>36.6%</strong></li>
+              <li class="prize-credit-5"><span>5 credits</span><strong>45.7%</strong></li>
+            </ul>
+            <p>The eight slices are equal sizes, but the prize chances are different. Growth Tonic is stored in your plant inventory and gives 1,000 XP when used. The three top prizes are rare, and a 1-token prize is enough for another spin.</p>
+          </section>
+        </div>
+        <button id="spin-wheel-button" class="wheel-spin-button" type="button">
+          Spin for 1 token
+        </button>
+        <p id="wheel-status" class="wheel-status" role="status" aria-live="polite">
+          Buy a spin token in the shop to spin.
+        </p>
+      </div>
+    </main>
+    <main id="market-view" class="market-view" data-page-view aria-label="Local market simulator" hidden>
+      <button
+        class="plant-home-button"
+        type="button"
+        data-view-target="home-view"
+        aria-pressed="false"
+        aria-label="Go back to home page"
+      >
+        <span aria-hidden="true">←</span> Home
+      </button>
+      <div class="market-content">
+        <h1>Market simulator</h1>
+        <p class="market-intro">Practice with pretend money and made-up companies. Prices change about once a minute. This is only a learning game, not real investing advice or live market data.</p>
+        <div class="market-mode-switch" role="group" aria-label="Choose a market learning mode">
+          <button class="market-mode-button" type="button" data-market-mode="investing" aria-pressed="true">Investing</button>
+          <button class="market-mode-button" type="button" data-market-mode="trading" aria-pressed="false">Trading</button>
+        </div>
+        <p id="market-mode-description" class="market-mode-description" aria-live="polite">Investing is about holding shares and thinking about the long term.</p>
+        <div class="market-summary" aria-label="Virtual portfolio summary">
+          <p>Virtual cash: <strong id="market-cash-balance">$1,000.00</strong></p>
+          <p>Portfolio value: <strong id="market-portfolio-value">$1,000.00</strong></p>
+        </div>
+        <p id="market-status" class="market-status" role="status" aria-live="polite">Choose a company to practise buying or selling shares.</p>
+        <div id="market-stock-list" class="market-stock-list"></div>
+        <p class="market-disclaimer">You earn a pretend dividend of $0.01 per share every 30 seconds while the website is open. Real dividends are scheduled differently and are not guaranteed. Prices are invented and update about once a minute; random company news after a purchase can make a price drop sharply. Refreshing the page resets the Market to $1,000 pretend cash, no shares, starting prices, and a fresh graph.</p>
+      </div>
+    </main>
+    <main id="how-to-use-view" class="how-to-use-view" data-page-view aria-label="How to use this website" hidden>
+      <button
+        class="plant-home-button"
+        type="button"
+        data-view-target="home-view"
+        aria-pressed="false"
+        aria-label="Go back to home page"
+      >
+        <span aria-hidden="true">←</span> Home
+      </button>
+      <div class="how-to-use-content">
+        <h1>How to use this website</h1>
+        <p class="guide-intro">
+          Welcome to WealthRush! Use these tools to practise money skills. The money and companies in the game are pretend; no real trades or payments happen.
+        </p>
+        <div class="guide-grid">
+          <section class="planner-card">
+            <h2>1. Start with your balance</h2>
+            <p>Choose “Click me” on the top bar to add or subtract pretend money and set a daily allowance. Your money and credits are shown beside the WealthRush name.</p>
+          </section>
+          <section class="planner-card">
+            <h2>2. Plan what you want to buy</h2>
+            <p>In Budget planner, add an item, its price, and how useful it is. Ask the helper to compare it with your balance and list.</p>
+          </section>
+          <section class="planner-card">
+            <h2>3. Grow your plant</h2>
+            <p>Open the plant tab to gain plant XP and use credits to care for your plant. Every 10 levels gives a rotating reward. Check your supplies in Inventory.</p>
+          </section>
+          <section class="planner-card">
+            <h2>4. Visit the Store and Prize wheel</h2>
+            <p>Spend credits in the Store on plant upgrades. Use spin tokens on the Prize wheel to win pretend rewards.</p>
+          </section>
+          <section class="planner-card">
+            <h2>5. Practise in the Market</h2>
+            <p>Try buying and selling shares in made-up companies with virtual cash. The graph updates once a minute. You can earn a sped-up pretend dividend, and random news can cause a sharp price drop. Refreshing the page resets the Market to its starting cash, shares, prices, and graph.</p>
+          </section>
+          <section class="planner-card">
+            <h2>6. Get tips and change your settings</h2>
+            <p>Use Money help for simple money tips. Settings changes the background colour, and Music lets you choose a sound. Your choices are saved on this device.</p>
+          </section>
+        </div>
+        <p class="guide-reminder">Never enter your real name, address, passwords, or bank details.</p>
+      </div>
+    </main>
+    <main id="settings-view" class="settings-view" data-page-view aria-label="App settings" hidden>
+      <button
+        class="plant-home-button"
+        type="button"
+        data-view-target="home-view"
+        aria-pressed="false"
+        aria-label="Go back to home page"
+      >
+        <span aria-hidden="true">←</span> Home
+      </button>
+      <div class="settings-content">
+        <h1>Settings</h1>
+        <p>Make WealthRush look the way you like. These choices are saved on this device.</p>
+        <section class="settings-panel" aria-label="Appearance settings">
+          <label class="settings-field" for="settings-background-color">
+            <span>Background colour</span>
+            <input id="settings-background-color" type="color" value="#f7f6ef" />
+          </label>
+          <p id="settings-status" class="settings-status" role="status" aria-live="polite">Settings are saved on this device.</p>
+        </section>
+      </div>
+    </main>
+    <main id="music-view" class="music-view" data-page-view aria-label="Music and sounds" hidden>
+      <button
+        class="plant-home-button"
+        type="button"
+        data-view-target="home-view"
+        aria-pressed="false"
+        aria-label="Go back to home page"
+      >
+        <span aria-hidden="true">←</span> Home
+      </button>
+      <div class="music-content">
+        <h1>Music and sounds</h1>
+        <p>Choose an original sound made by your browser. These are sound effects and short loops, not recordings.</p>
+        <label class="music-track-field" for="music-track">
+          Choose a sound
+          <select id="music-track">
+            <optgroup label="Calm music">
+              <option value="rain">Rainfall</option>
+              <option value="waterfall">Waterfall</option>
+              <option value="bamboo-drips">Bamboo water drops</option>
+              <option value="piano">Calm piano</option>
+            </optgroup>
+          </select>
+        </label>
+        <div class="music-controls">
+          <button id="play-music-button" class="music-control-button" type="button">Play</button>
+          <button id="stop-music-button" class="music-control-button music-stop-button" type="button" disabled>Stop</button>
+          <label class="music-volume-field" for="music-volume">
+            Volume
+            <input id="music-volume" type="range" min="0" max="1" step="0.01" value="0.35" />
+          </label>
+        </div>
+        <p id="music-status" class="music-status" role="status" aria-live="polite">Choose a sound and press Play.</p>
+      </div>
+    </main>
+    <main id="new-view" class="balance-view" data-page-view aria-label="Money tab" hidden>
+      <button
+        class="plant-home-button"
+        type="button"
+        data-view-target="home-view"
+        aria-pressed="false"
+        aria-label="Go back to home page"
+      >
+        <span aria-hidden="true">←</span> Home
+      </button>
+      <section class="balance-panel" aria-label="Change money balance">
+        <p>Adjust your balance</p>
+        <div class="balance-controls">
+          <div class="balance-action">
+            <button class="balance-button" type="button" data-balance-change="1" aria-label="Add money">+</button>
+            <input class="balance-amount" type="number" min="0.01" step="0.01" value="1.00" required aria-label="Amount to add in dollars" />
+          </div>
+          <div class="balance-action">
+            <button class="balance-button" type="button" data-balance-change="-1" aria-label="Subtract money">−</button>
+            <input class="balance-amount" type="number" min="0.01" step="0.01" value="1.00" required aria-label="Amount to subtract in dollars" />
+          </div>
+        </div>
+        <div class="daily-budget-setting">
+          <label for="daily-allowance">Daily allowance</label>
+          <div class="daily-allowance-input">
+            <span aria-hidden="true">$</span>
+            <input id="daily-allowance" type="number" min="0.01" step="0.01" value="50.00" required />
+          </div>
+        </div>
+        <div class="daily-spending">
+          <p class="daily-spending-note">
+            Subtractions count toward today's spending. Each $1 over the allowance costs 2 credits (prorated); credits can go negative.
+          </p>
+          <p id="daily-spending-summary">Spent today: $0.00 of $50.00</p>
+          <div
+            id="daily-spending-meter"
+            class="daily-spending-meter"
+            role="progressbar"
+            aria-label="Daily allowance spent"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div id="daily-spending-progress" class="daily-spending-progress"></div>
+          </div>
+          <p id="daily-warning" class="daily-warning" role="status" aria-live="polite" hidden></p>
+          <p id="storage-warning" class="storage-warning" role="alert" hidden></p>
+        </div>
+      </section>
+      <svg class="tab-bill" viewBox="0 0 420 230" role="img" aria-label="Illustration of a one dollar bill">
+        <rect x="4" y="4" width="412" height="222" rx="14" fill="#e2ebd0" stroke="#64865b" stroke-width="5" />
+        <rect x="18" y="18" width="384" height="194" rx="9" fill="none" stroke="#91a77e" stroke-width="2" />
+        <circle cx="210" cy="115" r="66" fill="#c6d9b5" stroke="#64865b" stroke-width="3" />
+        <text x="210" y="145" text-anchor="middle" fill="#315c3f" font-family="Georgia, serif" font-size="100" font-weight="700">$</text>
+        <text x="34" y="57" fill="#52734f" font-family="Georgia, serif" font-size="28" font-weight="700">1</text>
+        <text x="358" y="195" fill="#52734f" font-family="Georgia, serif" font-size="28" font-weight="700">1</text>
+        <text x="210" y="45" text-anchor="middle" fill="#52734f" font-family="Georgia, serif" font-size="16" font-weight="700" letter-spacing="3">ONE DOLLAR</text>
+        <text x="210" y="202" text-anchor="middle" fill="#52734f" font-family="Georgia, serif" font-size="12" font-weight="700" letter-spacing="2">WEALTHRUSH</text>
+      </svg>
+    </main>
+    <script src="script.js?v=20261202-24"></script>
+  </body>
 </html>

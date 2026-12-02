@@ -7,27 +7,22 @@ This file is public: write "a 13-year-old", never a real name or a school name.
 ## One-liner
 
 (MVP Plan Worksheet, Section 1)
-My app lets ___ ___.
-
+My app lets me manage my money
 ## User + problem
 
 (MVP Plan Worksheet, Section 2)
-___ needs ___ because ___.
+teens/adults do not know how to save money
 
 ## Musts + done when
 
 (MVP Plan Worksheet, Section 3. Build them one at a time.)
 
-- Must 1: ___
-  - Done when: I ___ and I see ___.
-- Must 2: ___
-  - Done when: I ___ and I see ___.
-- Must 3: ___
-  - Done when: I ___ and I see ___.
+- Must 1 take in my weekly allowance and plan my budget
+- Must 2:i type in my allowance and see a budget plan 
+- Must 3: alert when i finish my daily allowance
 
 ## Later: do not build
 
 (MVP Plan Worksheet, Section 5)
-
-- ___
-- ___
+accounts to save data for the users
+multiple user can use at the same time 
