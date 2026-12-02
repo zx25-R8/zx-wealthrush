@@ -2726,6 +2726,27 @@ body {
   margin: 0 auto;
 }
 
+.shopping-reference-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: -10px 0 18px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.shopping-reference-links a {
+  color: var(--deep-green);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.shopping-reference-links a:focus-visible {
+  outline: 3px solid #9bbd70;
+  outline-offset: 3px;
+}
+
 .budget-content h1,
 .money-help-content h1 {
   margin: 0 0 8px;
@@ -2960,6 +2981,56 @@ body {
   background: #edf3df;
 }
 
+.shopping-assistant-message {
+  display: grid;
+  justify-self: start;
+  gap: 9px;
+  max-width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--ink);
+  background: #edf3df;
+}
+
+.shopping-assistant-message p {
+  max-width: none;
+  padding: 0;
+  background: transparent;
+}
+
+.shopping-comparison-wrapper {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid #d6dfcc;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.shopping-comparison {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: left;
+}
+
+.shopping-comparison th,
+.shopping-comparison td {
+  min-width: 105px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #e6ebdf;
+  vertical-align: top;
+}
+
+.shopping-comparison th {
+  color: var(--deep-green);
+  background: #f5f8ef;
+  font-weight: 700;
+}
+
+.shopping-comparison tr:last-child td {
+  border-bottom: 0;
+}
+
 .user-message {
   justify-self: end;
   color: #fff;
@@ -3152,6 +3223,12 @@ body {
   border: 1px solid #e3e8dd;
   border-radius: 9px;
   background: #fff;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.dashboard-mission.is-complete {
+  border-color: #9abb74;
+  background: #f0f7e8;
 }
 
 .dashboard-mission-heading {
@@ -3186,6 +3263,41 @@ body {
   background: linear-gradient(90deg, #83a85d, #b9d67f);
 }
 
+.dashboard-mission-reward {
+  display: block;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.dashboard-mission.is-complete .dashboard-mission-count {
+  color: var(--deep-green);
+}
+
+.dashboard-mission.is-complete .mission-progress-bar span {
+  background: #5f8c46;
+}
+
+.dashboard-activity {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 12px;
+  border: 1px solid #e3e8dd;
+  border-radius: 9px;
+  color: var(--ink);
+  background: #fff;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.dashboard-activity time {
+  flex: none;
+  color: var(--muted);
+  font-size: 11px;
+}
+
 .dashboard-empty-activity {
   margin: 0;
   padding: 12px;
@@ -3198,9 +3310,13 @@ body {
 
 .dashboard-status {
   margin: 10px 0 0;
-  color: #a33d32;
+  color: var(--deep-green);
   font-size: 12px;
   line-height: 1.45;
+}
+
+.dashboard-status.is-error {
+  color: #a33d32;
 }
 
 @media (max-width: 850px) {

@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=20261202-21" />
+    <link rel="stylesheet" href="styles.css?v=20261202-22" />
   </head>
   <body>
     <header class="site-header">
@@ -231,29 +231,32 @@
               <li class="dashboard-mission" data-mission-id="deposit">
                 <div class="dashboard-mission-heading">
                   <strong>Add money to your balance</strong>
-                  <span id="mission-deposit-count">0 / 1</span>
+                  <span id="mission-deposit-count" class="dashboard-mission-count">0 / 1</span>
                 </div>
                 <div id="mission-deposit-bar" class="mission-progress-bar" role="progressbar" aria-label="Add money mission" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
                   <span id="mission-deposit-fill"></span>
                 </div>
+                <small class="dashboard-mission-reward">Reward: 5 credits</small>
               </li>
               <li class="dashboard-mission" data-mission-id="budget">
                 <div class="dashboard-mission-heading">
                   <strong>Add an idea to your budget</strong>
-                  <span id="mission-budget-count">0 / 1</span>
+                  <span id="mission-budget-count" class="dashboard-mission-count">0 / 1</span>
                 </div>
                 <div id="mission-budget-bar" class="mission-progress-bar" role="progressbar" aria-label="Budget planner mission" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
                   <span id="mission-budget-fill"></span>
                 </div>
+                <small class="dashboard-mission-reward">Reward: 5 credits</small>
               </li>
               <li class="dashboard-mission" data-mission-id="water">
                 <div class="dashboard-mission-heading">
                   <strong>Water your plant once</strong>
-                  <span id="mission-water-count">0 / 1</span>
+                  <span id="mission-water-count" class="dashboard-mission-count">0 / 1</span>
                 </div>
                 <div id="mission-water-bar" class="mission-progress-bar" role="progressbar" aria-label="Water your plant mission" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
                   <span id="mission-water-fill"></span>
                 </div>
+                <small class="dashboard-mission-reward">Reward: 5 credits</small>
               </li>
             </ul>
           </section>
@@ -266,7 +269,7 @@
               </div>
             </div>
             <p id="dashboard-activity-empty" class="dashboard-empty-activity">
-              Your latest game actions will show up here.
+              No activity yet. Your latest actions will show up here.
             </p>
             <ul id="dashboard-activities" class="dashboard-activities" aria-live="polite"></ul>
             <p id="dashboard-status" class="dashboard-status" role="alert" hidden></p>
@@ -549,20 +552,28 @@
         <span aria-hidden="true">←</span> Home
       </button>
       <div class="money-help-content">
-        <h1>Money help</h1>
+        <h1>Singapore shopping &amp; affordability</h1>
         <p class="budget-intro">
-          Describe a money problem to get simple tips from the on-device helper.
+          Compare everyday purchases, housing, transport, education, and bigger goals using simple Singapore-focused guidance.
         </p>
         <section class="planner-card money-help-card" aria-labelledby="money-help-title">
-          <h2 id="money-help-title">Money tips chat</h2>
+          <h2 id="money-help-title">Shopping assistant</h2>
           <p class="planner-help">
-          This helper uses simple rules and doesn't send your message to other websites.
-            Don't include your name, address, passwords, or bank details.
+            This on-device helper does not browse live prices or send your messages to other websites.
+            Price ranges are rough planning estimates, not current quotes or personal financial advice.
+            The listed car prices are preliminary SGD estimates including COE; COE and vehicle prices can change.
           </p>
+          <nav class="shopping-reference-links" aria-label="Official Singapore price references">
+            <span>Check current details:</span>
+            <a href="https://onemotoring.lta.gov.sg/content/onemotoring/home/buying/coe.html" target="_blank" rel="noopener noreferrer">LTA vehicle and COE information</a>
+            <a href="https://www.lta.gov.sg/content/ltagov/en/map/active-mobility.html" target="_blank" rel="noopener noreferrer">LTA active mobility rules</a>
+            <a href="https://www.hdb.gov.sg/about-us/news-and-publications/press-releases" target="_blank" rel="noopener noreferrer">HDB announcements</a>
+            <a href="https://www.ptc.gov.sg/fare-regulation/bus-rail/fare-structure" target="_blank" rel="noopener noreferrer">Public transport fares</a>
+          </nav>
           <form id="money-help-form" class="money-help-form">
-            <label for="money-help-question">What money problem are you facing?</label>
-            <textarea id="money-help-question" rows="4" maxlength="600" required data-tooltip="Describe a money question for the on-device helper."></textarea>
-            <button class="planner-button" type="submit" data-tooltip="Get simple tips about your money question.">Get money tips</button>
+            <label for="money-help-question">What are you thinking of buying or comparing?</label>
+            <textarea id="money-help-question" rows="4" maxlength="600" required placeholder="For example: Can I afford a car on $3,000 a month? Or compare these two phones." data-tooltip="Ask about a purchase, price, comparison, or affordability."></textarea>
+            <button class="planner-button" type="submit" data-tooltip="Get Singapore-focused shopping and affordability guidance.">Ask the assistant</button>
           </form>
           <div
             id="money-help-chat-log"
@@ -572,8 +583,7 @@
             aria-relevant="additions"
           >
             <p class="helper-message">
-              I can share simple tips about saving, spending, allowance, budgeting, or practising buying and selling shares.
-              For big money worries, talk with a trusted adult.
+              Tell me what you need, your budget, and how you will use it. I can compare the supplied Singapore car-price list and give clearly labelled offline estimates for other categories. For major financial decisions, check current prices and talk with a trusted adviser.
             </p>
           </div>
         </section>
@@ -829,7 +839,7 @@
           </section>
           <section class="planner-card">
             <h2>3. Grow your plant</h2>
-            <p>Open the plant tab to gain plant XP and use credits to care for your plant. Every 10 levels gives a rotating reward. Check your supplies in Inventory; refreshing the page clears your inventory items.</p>
+            <p>Open the plant tab to gain plant XP and use credits to care for your plant. Every 10 levels gives a rotating reward. Check your supplies in Inventory; your plant progress and items are saved on this device.</p>
           </section>
           <section class="planner-card">
             <h2>4. Visit the Store and Prize wheel</h2>
@@ -967,6 +977,6 @@
         <text x="210" y="202" text-anchor="middle" fill="#52734f" font-family="Georgia, serif" font-size="12" font-weight="700" letter-spacing="2">WEALTHRUSH</text>
       </svg>
     </main>
-    <script src="script.js?v=20261202-30"></script>
+    <script src="script.js?v=20261202-31"></script>
   </body>
 </html>

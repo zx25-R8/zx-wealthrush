@@ -256,16 +256,18 @@ const storageWarning = document.getElementById("storage-warning");
 const balanceButtons = document.querySelectorAll("[data-balance-change]");
 const balanceAmountInputs = document.querySelectorAll(".balance-amount");
 const plantActionButtons = document.querySelectorAll("[data-plant-care]");
+const dashboardMissions = document.getElementById("dashboard-missions");
+const dashboardActivities = document.getElementById("dashboard-activities");
+const dashboardActivityEmpty = document.getElementById("dashboard-activity-empty");
+const dashboardStatus = document.getElementById("dashboard-status");
 const moneyStateStorageKey = "wealthrush.money-state.v1";
 const settingsStorageKey = "wealthrush.settings.v1";
-const moneyXpResetStorageKey = "wealthrush.money-xp-reset.v1";
-const moneyUsageResetStorageKey = "wealthrush.money-usage-reset.v1";
-const plantLevelResetStorageKey = "wealthrush.plant-level-reset.v1";
-const plantGrowthResetStorageKey = "wealthrush.plant-growth-reset.v1";
-const fullProgressResetStorageKey = "wealthrush.full-progress-reset.v1";
 const budgetItemsStorageKey = "wealthrush.budget-items.v1";
-const budgetPlannerPlantResetStorageKey = "wealthrush.budget-planner-plant-reset.v1";
+const dashboardActivitiesStorageKey = "wealthrush.dashboard-activities.v1";
 const defaultDailyAllowance = 50;
+const dailyMissionReward = 5;
+const dailyMissionIds = ["deposit", "budget", "water"];
+const dashboardActivityLimit = 5;
 const spinTokenPackSize = 1;
 const spinTokenPackCost = 10;
 const tokensPerWheelSpin = 1;
@@ -441,11 +443,25 @@ const isValidPlantInventory = (inventory) =>
   Object.values(inventory).every(
     (count) => Number.isSafeInteger(count) && count >= 0,
   );
+const singaporeDateParts = (date = new Date()) =>
+  Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Singapore",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    })
+      .formatToParts(date)
+      .filter((part) => part.type !== "literal")
+      .map((part) => [part.type, Number(part.value)]),
+  );
 const todayDateKey = () => {
-  const date = new Date();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
+  const { year, month, day } = singaporeDateParts();
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 };
 const defaultMoneyState = () => ({
   balance: 0,
@@ -459,6 +475,10 @@ const defaultMoneyState = () => ({
   lastRewardedPlantMilestone: 0,
   wateringUsesToday: 0,
   fertilizerUsesToday: 0,
+  dailyMissions: {
+    date: todayDateKey(),
+    completed: [],
+  },
   tokens: 0,
   betterSoilBags: 0,
   inventory: defaultPlantInventory(),
@@ -491,6 +511,12 @@ const isValidMoneyState = (state) =>
     (Number.isSafeInteger(state.wateringUsesToday) && state.wateringUsesToday >= 0 && state.wateringUsesToday <= 5)) &&
   (state.fertilizerUsesToday === undefined ||
     (Number.isSafeInteger(state.fertilizerUsesToday) && state.fertilizerUsesToday >= 0 && state.fertilizerUsesToday <= 5)) &&
+  (state.dailyMissions === undefined ||
+    (state.dailyMissions &&
+      /^\d{4}-\d{2}-\d{2}$/.test(state.dailyMissions.date) &&
+      Array.isArray(state.dailyMissions.completed) &&
+      state.dailyMissions.completed.every((id) => dailyMissionIds.includes(id)) &&
+      new Set(state.dailyMissions.completed).size === state.dailyMissions.completed.length)) &&
   (state.tokens === undefined || (Number.isSafeInteger(state.tokens) && state.tokens >= 0)) &&
   (state.betterSoilBags === undefined ||
     (Number.isSafeInteger(state.betterSoilBags) && state.betterSoilBags >= 0)) &&
@@ -559,6 +585,10 @@ try {
         Math.floor((parsedState.plantLevel ?? 1) / 10) * 10,
       wateringUsesToday: parsedState.wateringUsesToday ?? 0,
       fertilizerUsesToday: parsedState.fertilizerUsesToday ?? 0,
+      dailyMissions: parsedState.dailyMissions ?? {
+        date: todayDateKey(),
+        completed: [],
+      },
       tokens: parsedState.tokens ?? 0,
       betterSoilBags: parsedState.betterSoilBags ?? 0,
       inventory: {
@@ -591,80 +621,6 @@ try {
     };
   }
 
-  if (window.localStorage.getItem(moneyXpResetStorageKey) === null) {
-    moneyState.balance = 0;
-    moneyState.dailySpent = 0;
-    moneyState.plantLevel = 1;
-    moneyState.plantExperience = 0;
-    window.localStorage.setItem(moneyStateStorageKey, JSON.stringify(moneyState));
-    window.localStorage.setItem(moneyXpResetStorageKey, "done");
-  }
-
-  if (window.localStorage.getItem(moneyUsageResetStorageKey) === null) {
-    moneyState.balance = 0;
-    moneyState.dailySpent = 0;
-    moneyState.wateringUsesToday = 0;
-    moneyState.fertilizerUsesToday = 0;
-    moneyState.date = todayDateKey();
-    window.localStorage.setItem(moneyStateStorageKey, JSON.stringify(moneyState));
-    window.localStorage.setItem(moneyUsageResetStorageKey, "done");
-  }
-
-  if (window.localStorage.getItem(plantLevelResetStorageKey) === null) {
-    moneyState.plantLevel = 1;
-    moneyState.plantExperience = 0;
-    window.localStorage.setItem(moneyStateStorageKey, JSON.stringify(moneyState));
-    window.localStorage.setItem(plantLevelResetStorageKey, "done");
-  }
-
-  if (window.localStorage.getItem(plantGrowthResetStorageKey) === null) {
-    moneyState.plantLevel = 1;
-    moneyState.plantExperience = 0;
-    window.localStorage.setItem(moneyStateStorageKey, JSON.stringify(moneyState));
-    window.localStorage.setItem(plantGrowthResetStorageKey, "done");
-  }
-
-  if (window.localStorage.getItem(fullProgressResetStorageKey) === null) {
-    moneyState.balance = 0;
-    moneyState.dailySpent = 0;
-    moneyState.credits = 0;
-    moneyState.creditRemainder = 0;
-    moneyState.plantLevel = 1;
-    moneyState.plantExperience = 0;
-    moneyState.wateringUsesToday = 0;
-    moneyState.fertilizerUsesToday = 0;
-    moneyState.tokens = 0;
-    moneyState.betterSoilBags = 0;
-    moneyState.inventory = defaultPlantInventory();
-    moneyState.plantUpgrades = defaultPlantUpgrades();
-    moneyState.date = todayDateKey();
-    window.localStorage.setItem(moneyStateStorageKey, JSON.stringify(moneyState));
-    window.localStorage.setItem(fullProgressResetStorageKey, "done");
-  }
-
-  if (window.localStorage.getItem(budgetPlannerPlantResetStorageKey) === null) {
-    moneyState.plantLevel = 1;
-    moneyState.plantExperience = 0;
-    window.localStorage.setItem(moneyStateStorageKey, JSON.stringify(moneyState));
-    window.localStorage.setItem(budgetPlannerPlantResetStorageKey, "done");
-  }
-
-  // These values and the practice portfolio intentionally reset whenever the page loads.
-  moneyState.balance = 0;
-  moneyState.allowance = defaultDailyAllowance;
-  moneyState.credits = 0;
-  moneyState.creditRemainder = 0;
-  moneyState.tokens = 0;
-  moneyState.plantLevel = 1;
-  moneyState.plantExperience = 0;
-  moneyState.inventory = defaultPlantInventory();
-  moneyState.plantUpgrades.sunlightUpdatedAt = Date.now();
-  moneyState.marketCash = 1000;
-  moneyState.marketHoldings = defaultMarketHoldings();
-  moneyState.marketAverageBuyPrices = defaultMarketAverageBuyPrices();
-  moneyState.marketPrices = defaultMarketPrices();
-  moneyState.marketPriceHistory = defaultMarketPriceHistory();
-  window.localStorage.setItem(moneyStateStorageKey, JSON.stringify(moneyState));
 } catch (error) {
   persistenceAvailable = false;
   moneyState = defaultMoneyState();
@@ -721,19 +677,48 @@ try {
   console.error("Saved planner items couldn't be loaded.", error);
 }
 
+let dashboardActivityItems = [];
+let dashboardActivityStorageAvailable = true;
+const isValidDashboardActivity = (activity) =>
+  activity &&
+  typeof activity.description === "string" &&
+  activity.description.trim().length > 0 &&
+  Number.isSafeInteger(activity.at) &&
+  activity.at >= 0 &&
+  activity.at <= 8640000000000000;
+try {
+  const savedActivities = window.localStorage.getItem(dashboardActivitiesStorageKey);
+  if (savedActivities !== null) {
+    const parsedActivities = JSON.parse(savedActivities);
+    if (!Array.isArray(parsedActivities) || !parsedActivities.every(isValidDashboardActivity)) {
+      throw new Error("Saved dashboard activity has an invalid format.");
+    }
+    dashboardActivityItems = parsedActivities;
+  }
+} catch (error) {
+  dashboardActivityStorageAvailable = false;
+  dashboardStatus.textContent =
+    "Saved activity couldn't be loaded. New activity won't be saved this time.";
+  dashboardStatus.hidden = false;
+  dashboardStatus.classList.add("is-error");
+  console.error("Saved dashboard activity couldn't be loaded.", error);
+}
+
 const saveMoneyState = () => {
   if (!persistenceAvailable) {
-    return;
+    return false;
   }
 
   try {
     window.localStorage.setItem(moneyStateStorageKey, JSON.stringify(moneyState));
+    return true;
   } catch (error) {
     persistenceAvailable = false;
     showStorageWarning(
       "Money data couldn't be saved. Changes won't persist after this session.",
       error,
     );
+    return false;
   }
 };
 
@@ -790,6 +775,127 @@ const updateMoneyBalance = () => {
   budgetChatBalance.textContent = `Your current balance is ${balanceText}.`;
   updateWheelSpinButtonState();
   renderPlantShopCatalog();
+};
+
+const missionDefinitions = [
+  { id: "deposit", label: "Add money to your balance" },
+  { id: "budget", label: "Add an idea to your budget" },
+  { id: "water", label: "Water your plant once" },
+];
+const singaporeActivityTimeFormatter = new Intl.DateTimeFormat("en-SG", {
+  timeZone: "Asia/Singapore",
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
+const showDashboardStatus = (message, isError = false) => {
+  dashboardStatus.textContent = message;
+  dashboardStatus.hidden = message === "";
+  dashboardStatus.classList.toggle("is-error", isError);
+};
+
+const saveDashboardActivities = () => {
+  if (!dashboardActivityStorageAvailable) {
+    showDashboardStatus(
+      "Activity couldn't be saved on this device. It will be lost after you leave.",
+      true,
+    );
+    return false;
+  }
+
+  try {
+    window.localStorage.setItem(
+      dashboardActivitiesStorageKey,
+      JSON.stringify(dashboardActivityItems),
+    );
+    return true;
+  } catch (error) {
+    dashboardActivityStorageAvailable = false;
+    showDashboardStatus(
+      "Activity couldn't be saved on this device. It will be lost after you leave.",
+      true,
+    );
+    console.error("Dashboard activity couldn't be saved.", error);
+    return false;
+  }
+};
+
+const renderDashboardActivities = () => {
+  const recentActivities = [...dashboardActivityItems]
+    .sort((first, second) => second.at - first.at)
+    .slice(0, dashboardActivityLimit);
+  const activityRows = recentActivities.map((activity) => {
+    const row = document.createElement("li");
+    row.className = "dashboard-activity";
+    const description = document.createElement("span");
+    description.textContent = activity.description;
+    const time = document.createElement("time");
+    time.dateTime = new Date(activity.at).toISOString();
+    time.textContent = singaporeActivityTimeFormatter.format(activity.at);
+    row.replaceChildren(description, time);
+    return row;
+  });
+  dashboardActivities.replaceChildren(...activityRows);
+  dashboardActivityEmpty.hidden = activityRows.length > 0;
+};
+
+const recordDashboardActivity = (description) => {
+  dashboardActivityItems.unshift({ description, at: Date.now() });
+  saveDashboardActivities();
+  renderDashboardActivities();
+};
+
+const ensureDailyMissionsAreCurrent = () => {
+  const today = todayDateKey();
+  if (moneyState.dailyMissions.date === today) {
+    return false;
+  }
+
+  moneyState.dailyMissions = { date: today, completed: [] };
+  saveMoneyState();
+  return true;
+};
+
+const renderDailyMissions = () => {
+  ensureDailyMissionsAreCurrent();
+  missionDefinitions.forEach((mission) => {
+    const completed = moneyState.dailyMissions.completed.includes(mission.id);
+    const missionElement = dashboardMissions.querySelector(
+      `[data-mission-id="${mission.id}"]`,
+    );
+    const count = document.getElementById(`mission-${mission.id}-count`);
+    const progressBar = document.getElementById(`mission-${mission.id}-bar`);
+    const progressFill = document.getElementById(`mission-${mission.id}-fill`);
+    missionElement.classList.toggle("is-complete", completed);
+    count.textContent = completed ? "✓ 1 / 1" : "0 / 1";
+    progressBar.setAttribute("aria-valuenow", completed ? "1" : "0");
+    progressFill.style.width = completed ? "100%" : "0%";
+  });
+};
+
+const completeDailyMission = (missionId) => {
+  ensureDailyMissionsAreCurrent();
+  const mission = missionDefinitions.find((item) => item.id === missionId);
+  if (!mission) {
+    throw new Error(`Unknown daily mission: ${missionId}`);
+  }
+  if (moneyState.dailyMissions.completed.includes(missionId)) {
+    return false;
+  }
+
+  moneyState.dailyMissions.completed.push(missionId);
+  moneyState.credits =
+    Math.round((moneyState.credits + dailyMissionReward) * 100) / 100;
+  saveMoneyState();
+  updateMoneyBalance();
+  renderDailyMissions();
+  showDashboardStatus(
+    `Mission complete: ${mission.label}. You earned ${formatNumber(dailyMissionReward)} credits!`,
+  );
+  recordDashboardActivity(
+    `Earned ${formatNumber(dailyMissionReward)} credits for completing a daily mission.`,
+  );
+  return true;
 };
 
 const setMarketStatus = (message, isError = false) => {
@@ -1814,6 +1920,8 @@ budgetItemForm.addEventListener("submit", (event) => {
   renderBudgetItems();
   if (saved) {
     showBudgetStatus(`${item.name} was added to your list.`);
+    recordDashboardActivity("Created a new budget idea.");
+    completeDailyMission("budget");
   }
 });
 
@@ -1840,6 +1948,96 @@ budgetChatForm.addEventListener("submit", (event) => {
     `${estimate.explanation}\n${recommendBudgetItems({ name: goalName, price: estimate.price })}`,
   );
 });
+
+const singaporeShoppingKnowledge = {
+  vehicles: {
+    label: "Vehicles",
+    models: [
+      { brand: "Suzuki", model: "Swift Mild Hybrid", price: 163000 },
+      { brand: "BYD", model: "Atto 1", price: 164888 },
+      { brand: "Honda", model: "Fit", price: 166900 },
+      { brand: "BYD", model: "Atto 2", price: 166888 },
+      { brand: "Honda", model: "WR-V", price: 173800 },
+      { brand: "BYD", model: "Dolphin", price: 177888 },
+      { brand: "Mazda", model: "3 Sedan", price: 180900 },
+      { brand: "Toyota", model: "Prius Hybrid", price: 197888 },
+      { brand: "Tesla", model: "Model 3", price: 199999 },
+      { brand: "Hyundai", model: "Avante Hybrid", price: 206999 },
+      { brand: "Toyota", model: "Corolla Altis", price: 233888 },
+      { brand: "Toyota", model: "Yaris Cross", price: 231888 },
+    ],
+    terms: ["car", "cars", "vehicle", "vehicles", "motorcycle", "motorbike", "electric vehicle", "electric car", "ev", "hybrid", "used car", "coe"],
+  },
+  housing: {
+    label: "Housing",
+    products: [
+      { name: "HDB BTO flat", terms: ["bto", "build-to-order", "build to order"], min: 120000, max: 700000, unit: "purchase price, before grants", advantages: "New flat and a published HDB sales launch price list.", disadvantages: "Eligibility, location, waiting time, flat size and grants affect the choice.", costs: "Plan for the down payment, loan interest, conservancy charges, utilities, furnishing and commuting." },
+      { name: "Resale HDB flat", terms: ["resale hdb", "resale flat", "hdb flat", "4-room hdb", "4 room hdb", "three-room flat", "five-room flat"], min: 250000, max: 1600000, unit: "purchase price", advantages: "More locations and usually a shorter wait than a new flat.", disadvantages: "Price, remaining lease, condition and renovation needs vary a lot.", costs: "Include loan interest, renovation, repairs, conservancy charges, utilities and commuting." },
+      { name: "Executive condominium", terms: ["executive condominium", "executive condo", "ec"], min: 600000, max: 3000000, unit: "purchase price", advantages: "Can offer a middle option between public and private housing.", disadvantages: "Eligibility, launch price, location and rules matter; it is a large commitment.", costs: "Include down payment, loan interest, maintenance fees, property tax, utilities and furnishing." },
+      { name: "Private condominium", terms: ["private condominium", "private condo", "condo"], min: 700000, max: 10000000, unit: "purchase price", advantages: "Many locations and unit types to compare.", disadvantages: "Prices and monthly fees can be high; compare total costs, not just the listing.", costs: "Include loan interest, maintenance fees, property tax, insurance, utilities and furnishing." },
+      { name: "Room rental", terms: ["room rental", "rent a room", "rental room", "renting a room"], min: 500, max: 2500, unit: "monthly rent", advantages: "Lower upfront commitment than buying a home.", disadvantages: "House rules, privacy, utilities and lease terms vary.", costs: "Check deposit, utilities, transport, internet and any agent fee." },
+      { name: "Whole-home rental", terms: ["rental housing", "rent a flat", "rent a house", "renting a flat", "whole unit", "whole-home rental"], min: 1800, max: 15000, unit: "monthly rent", advantages: "Flexibility without a home purchase loan.", disadvantages: "Rent can change at renewal and does not build home ownership.", costs: "Check deposit, utilities, internet, transport and lease terms." },
+    ],
+  },
+  electronics: {
+    label: "Electronics",
+    products: [
+      { name: "Smartphone", terms: ["smartphone", "mobile phone", "cell phone", "phone"], min: 100, max: 3000, advantages: "Many price levels and a wide choice of everyday uses.", disadvantages: "Premium models can cost much more; older models may get fewer updates.", costs: "Check case, charger, repair, warranty and any mobile plan.", cheaper: "A previous-generation or refurbished phone from a trusted seller." },
+      { name: "Laptop", terms: ["laptop", "notebook computer", "notebook"], min: 300, max: 5000, advantages: "Portable for study and work.", disadvantages: "Low-priced choices may not suit demanding tasks; repairs can be costly.", costs: "Check software, accessories, warranty and battery replacement.", cheaper: "A basic model or a reputable refurbished model that meets the task." },
+      { name: "Desktop computer", terms: ["desktop computer", "desktop pc", "desktop"], min: 500, max: 8000, advantages: "Can be upgraded and is often easier to repair than a laptop.", disadvantages: "Needs desk space and usually a separate monitor and accessories.", costs: "Include monitor, keyboard, mouse, electricity and possible upgrades.", cheaper: "A simple desktop setup matched to the actual programs needed." },
+      { name: "Tablet", terms: ["tablet", "ipad"], min: 100, max: 3000, advantages: "Light for reading, notes and video.", disadvantages: "May not replace a computer for every school or work task.", costs: "Check case, stylus, keyboard, apps and warranty.", cheaper: "A basic tablet if advanced apps are not needed." },
+      { name: "Television", terms: ["television", "tv"], min: 150, max: 10000, advantages: "Available in many sizes and price levels.", disadvantages: "Large or premium sets cost more and use more space.", costs: "Check delivery, wall mounting, electricity and streaming services.", cheaper: "A smaller screen or an existing monitor if it meets the need." },
+      { name: "Gaming console", terms: ["gaming console", "game console", "console"], min: 250, max: 1200, advantages: "A simple way to play supported games.", disadvantages: "Games and online services add to the cost.", costs: "Include games, controllers, subscriptions and storage.", cheaper: "A used console with tested condition, or games already owned." },
+      { name: "Headphones", terms: ["headphones", "earbuds", "earphones"], min: 20, max: 2000, advantages: "Many options for calls, travel and listening.", disadvantages: "Premium prices do not guarantee a better fit for every person.", costs: "Check replacement tips, batteries, warranty and repairability.", cheaper: "Wired or basic headphones if advanced features are not needed." },
+      { name: "Smartwatch", terms: ["smartwatch", "smart watch"], min: 50, max: 2000, advantages: "Can make notifications and activity tracking easier.", disadvantages: "Some features depend on a compatible phone and paid services.", costs: "Check straps, battery replacement, warranty and subscriptions.", cheaper: "A simple watch or fitness band if only basic tracking is needed." },
+    ],
+  },
+  necessities: {
+    label: "Everyday necessities",
+    products: [
+      { name: "Groceries", terms: ["groceries", "grocery", "food shopping"], min: 50, max: 200, unit: "weekly budget for one person", advantages: "Planning meals and comparing unit prices can reduce waste.", disadvantages: "Needs differ by diet, household size and where you shop.", costs: "Allow for food waste, delivery fees and household size.", cheaper: "Plan meals, use a shopping list and compare price per unit." },
+      { name: "Food and drinks", terms: ["food", "drink", "drinks", "meal", "hawker", "cafe"], min: 3, max: 30, unit: "per meal or drink stop", advantages: "Convenient options exist at many price levels.", disadvantages: "Frequent small purchases can add up.", costs: "Include delivery and service charges where they apply.", cheaper: "Choose a lower-cost meal option and compare in-store prices." },
+      { name: "Clothing", terms: ["clothing", "clothes", "shirt", "jacket", "uniform"], min: 10, max: 300, unit: "per item", advantages: "A planned wardrobe can cover many needs.", disadvantages: "Quality, sizing and return policies vary.", costs: "Check alterations, delivery and care needs.", cheaper: "Compare cost per wear, sales and second-hand options." },
+      { name: "Shoes", terms: ["shoes", "shoe", "sneakers", "trainers"], min: 20, max: 500, unit: "per pair", advantages: "A comfortable pair suited to its use can last longer.", disadvantages: "Fit and durability vary; the highest price is not always best.", costs: "Check fit, return policy and likely replacement time.", cheaper: "Choose a comfortable, durable pair for the activity rather than a fashion extra." },
+      { name: "School supplies", terms: ["school supplies", "stationery", "notebook", "pencil", "school items"], min: 1, max: 100, unit: "per item or small set", advantages: "Basic supplies can be bought in small amounts.", disadvantages: "Buying duplicates can waste money.", costs: "Check the school list before buying.", cheaper: "Reuse usable supplies and buy only what is needed." },
+      { name: "Toiletries", terms: ["toiletries", "toothpaste", "shampoo", "soap", "personal care"], min: 2, max: 50, unit: "per item", advantages: "Many everyday choices have lower-cost alternatives.", disadvantages: "Pack size and suitability differ.", costs: "These are repeat purchases; consider the cost per use.", cheaper: "Compare unit prices and avoid buying a large pack before trying it." },
+      { name: "Household products", terms: ["household products", "cleaning products", "detergent", "cleaning supplies"], min: 2, max: 200, unit: "per item", advantages: "Buying only what a home uses helps limit waste.", disadvantages: "Large packs need storage and may not save money if unused.", costs: "Include repeat purchases and delivery.", cheaper: "Compare unit prices and choose a size you will use." },
+    ],
+  },
+  home: {
+    label: "Home and furniture",
+    products: [
+      { name: "Bed", terms: ["bed", "mattress"], min: 150, max: 3000, advantages: "A comfortable, suitable bed can support daily rest.", disadvantages: "Size, delivery and quality make prices vary widely.", costs: "Include mattress, frame, delivery and removal of old furniture.", cheaper: "Compare a basic frame and mattress separately." },
+      { name: "Sofa", terms: ["sofa", "couch"], min: 300, max: 6000, advantages: "Adds shared seating and can last several years.", disadvantages: "Large items are costly to deliver and hard to return.", costs: "Check delivery, assembly, fabric care and room measurements.", cheaper: "A smaller or second-hand sofa in good condition." },
+      { name: "Desk", terms: ["desk", "study table"], min: 50, max: 1500, advantages: "A well-sized desk can make study or work more comfortable.", disadvantages: "A large desk may not fit the room.", costs: "Measure the space and include delivery or assembly.", cheaper: "A simple desk or a second-hand option." },
+      { name: "Chair", terms: ["chair", "office chair", "study chair"], min: 30, max: 2000, advantages: "Comfort and fit matter for long periods of sitting.", disadvantages: "Price alone does not prove a chair will fit you.", costs: "Check assembly, delivery and return policy.", cheaper: "Try a basic chair in person before paying extra for features." },
+      { name: "Refrigerator", terms: ["refrigerator", "fridge"], min: 400, max: 5000, advantages: "A suitable size can store food for the household.", disadvantages: "Large units use space and electricity.", costs: "Include delivery, installation, electricity and disposal of the old unit.", cheaper: "Choose capacity based on household needs." },
+      { name: "Washing machine", terms: ["washing machine", "washer"], min: 300, max: 3000, advantages: "Can save time for a household that washes often.", disadvantages: "Size, installation and repair costs vary.", costs: "Include delivery, hoses, installation, water and electricity.", cheaper: "Compare capacity and basic functions before add-ons." },
+      { name: "Air conditioner", terms: ["air conditioner", "aircon", "air conditioning"], min: 700, max: 8000, advantages: "Can improve comfort in hot weather.", disadvantages: "Purchase and running costs can both be significant.", costs: "Include installation, servicing, electricity and any home requirements.", cheaper: "A fan may suit some rooms or situations at much lower cost." },
+      { name: "Kitchen appliance", terms: ["kitchen appliance", "microwave", "rice cooker", "air fryer", "kettle", "oven"], min: 20, max: 3000, advantages: "The right appliance can make a regular task easier.", disadvantages: "Extra features may go unused.", costs: "Check electricity use, counter space, warranty and accessories.", cheaper: "A basic model that does the one job you need." },
+    ],
+  },
+  transport: {
+    label: "Transport",
+    products: [
+      { name: "MRT and bus travel", terms: ["mrt", "bus fare", "public transport", "train fare", "bus and mrt"], range: "Fare depends on distance, travel type and fare rules; check the current fare calculator.", unit: "per trip", advantages: "Often avoids the high fixed costs of owning a car.", disadvantages: "Travel time and route coverage may not suit every trip.", costs: "Plan regular trips and any transfers.", cheaper: "Use a fare calculator and compare travel options for your usual route." },
+      { name: "Bicycle", terms: ["bicycle", "bike", "cycling", "push bike"], min: 80, max: 3000, advantages: "No fuel bill and useful for some short trips.", disadvantages: "Not suitable for every route or weather; safety matters.", costs: "Include helmet, lights, lock, repairs and secure parking.", cheaper: "A safe, checked second-hand bicycle." },
+      { name: "Electric mobility option", terms: ["electric scooter", "e-scooter", "personal mobility device", "pmd", "electric mobility"], min: 300, max: 4000, advantages: "May help with some short journeys where allowed.", disadvantages: "Rules, device compliance and where it can be used are strict and can change.", costs: "Include compliant equipment, safety gear, charging, repairs and insurance if needed.", cheaper: "Check current LTA rules first; walking, bus or MRT may be more practical." },
+      { name: "Taxi or ride-hailing", terms: ["taxi", "ride-hailing", "grab", "ride hailing"], range: "The fare changes with route, time, demand and provider; check a live fare estimate before booking.", unit: "per trip", advantages: "Direct travel can help for some journeys.", disadvantages: "Frequent trips can cost much more than public transport.", costs: "Check surcharges, waiting fees and return trips.", cheaper: "Compare with MRT, bus or a shorter ride." },
+    ],
+  },
+  lifestyle: {
+    label: "Education and lifestyle",
+    products: [
+      { name: "Tuition", terms: ["tuition", "tutor", "tutoring"], min: 20, max: 200, unit: "per hour", advantages: "Focused support can help with a specific learning need.", disadvantages: "Regular sessions add up and results are not guaranteed.", costs: "Include travel, materials and number of weekly lessons.", cheaper: "Try school support, group lessons or a short trial first." },
+      { name: "Course", terms: ["course", "class", "training"], min: 0, max: 10000, unit: "per course", advantages: "Can build a useful skill or qualification.", disadvantages: "Check course quality, time commitment and refund terms.", costs: "Include materials, exam fees, travel and time away from work.", cheaper: "Check public libraries, community courses and subsidies first." },
+      { name: "Book", terms: ["books", "book"], min: 5, max: 150, unit: "per book", advantages: "Books can be reused or shared.", disadvantages: "Some books are used only briefly.", costs: "Include delivery and edition requirements.", cheaper: "Borrow from a library or buy a permitted used copy." },
+      { name: "Sports equipment", terms: ["sports equipment", "sports gear", "football", "racket", "gym equipment"], min: 10, max: 3000, advantages: "Buying suitable equipment can support a regular activity.", disadvantages: "Specialist equipment may be expensive and used infrequently.", costs: "Include safety gear, upkeep and storage.", cheaper: "Borrow or rent first if you are trying a new sport." },
+      { name: "Musical instrument", terms: ["musical instrument", "guitar", "keyboard", "piano", "violin", "instrument"], min: 30, max: 10000, advantages: "A suitable instrument can support long-term practice.", disadvantages: "Quality, upkeep and lessons can add significant cost.", costs: "Include accessories, tuning, repair, lessons and transport.", cheaper: "Rent or borrow an instrument before buying." },
+      { name: "Hobby or entertainment", terms: ["hobby", "entertainment", "concert", "movie", "movies", "game", "games"], min: 0, max: 1000, unit: "per activity or item", advantages: "A planned hobby can be enjoyable and social.", disadvantages: "Tickets, subscriptions and small purchases can add up.", costs: "Check repeat fees, travel, equipment and cancellation terms.", cheaper: "Set a monthly limit and try free or low-cost activities." },
+    ],
+  },
+};
 
 const moneyHelpTopics = [
   {
@@ -1886,11 +2084,445 @@ const getMoneyHelpReply = (question) => {
     "Write down how much money you have, what you need to pay for, and what can wait. Make a simple plan, and ask a trusted adult for help if the problem feels difficult or urgent.";
 };
 
+const shoppingCurrencyFormatter = new Intl.NumberFormat("en-SG", {
+  style: "currency",
+  currency: "SGD",
+  maximumFractionDigits: 0,
+});
+const shoppingPrice = (amount) => shoppingCurrencyFormatter.format(amount);
+const shoppingProfiles = Object.entries(singaporeShoppingKnowledge)
+  .flatMap(([categoryId, category]) =>
+    (category.products ?? []).map((product) => ({
+      ...product,
+      categoryId,
+      categoryLabel: category.label,
+    })),
+  );
+const shoppingConversationContext = {
+  categoryId: null,
+  profiles: [],
+  vehicles: [],
+  budget: null,
+  monthlyIncome: null,
+};
+const shoppingEstimateNotice =
+  "Offline estimate only: this price guide has no live listings and was not checked today. Confirm current prices, terms and fees before deciding.";
+
+const normalizeShoppingText = (text) =>
+  text.toLocaleLowerCase().replace(/[^a-z0-9$]+/g, " ").trim();
+const singularShoppingWord = (word) => {
+  if (word.endsWith("ies") && word.length > 4) {
+    return `${word.slice(0, -3)}y`;
+  }
+  if (/(?:s|x|z|ch|sh)es$/.test(word) && word.length > 4) {
+    return word.slice(0, -2);
+  }
+  return word.endsWith("s") && word.length > 3
+    ? word.slice(0, -1)
+    : word;
+};
+const shoppingTextHasTerm = (text, term) => {
+  const textWords = normalizeShoppingText(text).split(/\s+/);
+  const termWords = normalizeShoppingText(term).split(/\s+/);
+  if (termWords.length === 0 || termWords[0] === "") {
+    return false;
+  }
+  return textWords.some((_, start) =>
+    termWords.every((word, offset) => {
+      const textWord = textWords[start + offset];
+      return textWord !== undefined &&
+        singularShoppingWord(textWord) === singularShoppingWord(word);
+    }),
+  );
+};
+const findShoppingProfiles = (question) =>
+  shoppingProfiles.filter((profile) =>
+    profile.terms.some((term) => shoppingTextHasTerm(question, term)),
+  );
+const getUnlistedVehicleModelTerms = (question) => {
+  const knownWords = new Set(
+    singaporeShoppingKnowledge.vehicles.models
+      .flatMap((vehicle) => [vehicle.brand, vehicle.model])
+      .flatMap((name) => normalizeShoppingText(name).split(/\s+/)),
+  );
+  const commonWords = new Set(
+    "a about afford an and are as buy can car cars cheaper compare cost costs current does estimate estimated for from how i in including is it listed much my new of on or price prices reliable singapore the this to used vehicle vehicles versus vs what which".split(" "),
+  );
+  const mentionedBrand = singaporeShoppingKnowledge.vehicles.models.some(
+    (vehicle) => shoppingTextHasTerm(question, vehicle.brand),
+  );
+  if (!mentionedBrand) {
+    return [];
+  }
+  return normalizeShoppingText(question)
+    .split(/\s+/)
+    .filter((word) =>
+      word.length > 2 &&
+      !/^\d+$/.test(word) &&
+      !knownWords.has(word) &&
+      !commonWords.has(word),
+    );
+};
+const findVehicleModels = (question) => {
+  const models = singaporeShoppingKnowledge.vehicles.models;
+  const matchedByFullName = models.filter((vehicle) =>
+    shoppingTextHasTerm(question, vehicle.model),
+  );
+  if (matchedByFullName.length > 0) {
+    return matchedByFullName;
+  }
+  const matchedByModel = models.filter((vehicle) =>
+    [
+      ...vehicle.model.split(/\s+/).filter((part) => part.length >= 4),
+    ].some((term) => shoppingTextHasTerm(question, term)),
+  );
+  if (matchedByModel.length > 0) {
+    return matchedByModel;
+  }
+  if (getUnlistedVehicleModelTerms(question).length > 0) {
+    return [];
+  }
+  return models.filter((vehicle) =>
+    shoppingTextHasTerm(question, vehicle.brand),
+  );
+};
+const getShoppingBudget = (question) => {
+  if (
+    /\b(earn|earnings|income|salary|take[- ]home|paycheck)\b/i.test(question) &&
+    !/\b(budget|spend|price|cost)\b/i.test(question)
+  ) {
+    return null;
+  }
+  const amountMatch = question.match(
+    /(?:sgd\s*)?\$\s*([\d,]+(?:\.\d+)?)|([\d,]+(?:\.\d+)?)\s*(k|thousand)\b/i,
+  );
+  if (!amountMatch) {
+    return null;
+  }
+  const amount = Number((amountMatch[1] ?? amountMatch[2]).replaceAll(",", ""));
+  return Number.isFinite(amount)
+    ? Math.round(amount * (amountMatch[3] ? 1000 : 1) * 100) / 100
+    : null;
+};
+const getMonthlyIncome = (question) => {
+  const incomeMatch = question.match(
+    /\b(?:earn(?:s|ing)?|income|salary|take[- ]home|make)\b[^0-9]{0,24}([\d,]+(?:\.\d+)?)\s*(k|thousand)?/i,
+  );
+  if (!incomeMatch) {
+    return null;
+  }
+  let income = Number(incomeMatch[1].replaceAll(",", ""));
+  if (!Number.isFinite(income)) {
+    return null;
+  }
+  if (incomeMatch[2]) {
+    income *= 1000;
+  }
+  if (/\b(year|yearly|annual|annually)\b/i.test(question)) {
+    income /= 12;
+  }
+  return income;
+};
+const getProfilePriceRange = (profile) =>
+  profile.range ??
+  `${shoppingPrice(profile.min)} to ${shoppingPrice(profile.max)}${profile.unit ? ` ${profile.unit}` : ""}`;
+const isComparisonQuestion = (question) =>
+  /\b(compare|comparison|versus|vs|cheaper|cheapest|best value|which one|which is better|options)\b/i.test(question);
+const isAffordabilityQuestion = (question) =>
+  /\b(afford|budget|can i buy|can we buy|worth buying|worth it|should i buy)\b/i.test(question);
+
+const makeShoppingTable = (headers, rows) => ({ headers, rows });
+
+const getVehicleReply = (question, rememberedVehicles = []) => {
+  const vehicles = findVehicleModels(question);
+  const matchedVehicles = vehicles.length > 0 ? vehicles : rememberedVehicles;
+  const allCars = singaporeShoppingKnowledge.vehicles.models;
+  const sortedCars = [...allCars].sort((first, second) => first.price - second.price);
+  const unlistedModels = getUnlistedVehicleModelTerms(question);
+  const unsupportedVehicleType =
+    /\b(motorcycle|motorbike|used car|used vehicle|electric vehicle|electric car|ev)\b/i.test(question) &&
+    vehicles.length === 0;
+  const options = matchedVehicles.length > 0
+    ? matchedVehicles
+    : unlistedModels.length > 0 || unsupportedVehicleType
+      ? []
+      : sortedCars.slice(0, 3);
+  const wantsComparison = isComparisonQuestion(question) || options.length > 1 || /\bcheapest\b/i.test(question);
+  const rows = options.map((vehicle) => {
+    const cheapest = vehicle.price === sortedCars[0].price;
+    return [
+      `${vehicle.brand} ${vehicle.model}`,
+      shoppingPrice(vehicle.price),
+      cheapest ? "Lowest price in this supplied list" : `${shoppingPrice(vehicle.price - sortedCars[0].price)} above its lowest listed price`,
+    ];
+  });
+  const textParts = [
+    options.length === 0
+      ? unsupportedVehicleType
+        ? "The supplied vehicle list does not identify prices for this vehicle type or current listings."
+        : `I don't have ${unlistedModels.length > 0 ? `the model matching "${unlistedModels.join(" ")}"` : "a matching model"} in the supplied vehicle list. I won't guess its price.`
+      : `Car prices below are preliminary Singapore estimates including COE. ${options.length === 1 ? `${options[0].brand} ${options[0].model} is listed at ${shoppingPrice(options[0].price)}.` : "The table compares the matching listed models."}`,
+    "COE and vehicle prices can change, so these are not guaranteed dealer prices. This list has no model specifications or reliability data, so I can't rank reliability from it.",
+    unsupportedVehicleType
+      ? "The supplied data does not estimate this vehicle type. Check current COE, insurance, road tax, energy, parking, ERP and maintenance costs before comparing it."
+      : "Owning a car also costs money for insurance, road tax, petrol or electricity, parking, ERP and maintenance. As a rough, unverified planning example only, allow about $800 to $1,500 a month for running costs, before any loan payment; real costs can be outside that range.",
+  ];
+
+  if (matchedVehicles.length === 1 && !wantsComparison) {
+    const cheaperAlternatives = sortedCars
+      .filter((vehicle) => vehicle.price < matchedVehicles[0].price)
+      .slice(0, 3);
+    if (cheaperAlternatives.length > 0) {
+      textParts.push(
+        `Lower-priced alternatives in this list include ${cheaperAlternatives.map((vehicle) => `${vehicle.brand} ${vehicle.model} (${shoppingPrice(vehicle.price)})`).join(", ")}.`,
+      );
+    }
+  }
+  if (/\breliable|reliability\b/i.test(question)) {
+    textParts.push("For reliability, compare independent inspection results, service history, warranty and repair costs; this price list doesn't contain those details.");
+  }
+  if (wantsComparison) {
+    textParts.push("The lowest listed price is not automatically the best choice. Compare your budget, the journeys you make and the total ownership costs before choosing.");
+  }
+  if (options.length === 0) {
+    textParts.push("Share a model name or check a current dealer/listing quote. The supplied list covers only its 12 named car models.");
+  } else if (vehicles.length === 0 && rememberedVehicles.length === 0) {
+    textParts.push("Tell me the model or your budget if you want a closer comparison.");
+  }
+  shoppingConversationContext.categoryId = "vehicles";
+  shoppingConversationContext.vehicles = options;
+  shoppingConversationContext.profiles = [];
+  shoppingConversationContext.budget = getShoppingBudget(question) ?? shoppingConversationContext.budget;
+  shoppingConversationContext.monthlyIncome = getMonthlyIncome(question) ?? shoppingConversationContext.monthlyIncome;
+  return {
+    text: `${textParts.join("\n\n")}\n\n${shoppingEstimateNotice}`,
+    table: wantsComparison
+      ? makeShoppingTable(["Option", "Estimated price (SGD)", "Price comparison"], rows)
+      : null,
+  };
+};
+
+const getAffordabilityReply = (question, profile) => {
+  const monthlyIncome = getMonthlyIncome(question) ??
+    shoppingConversationContext.monthlyIncome;
+  const budget = getShoppingBudget(question) ??
+    shoppingConversationContext.budget;
+  const isVehicle = profile?.categoryId === "vehicles" ||
+    shoppingConversationContext.categoryId === "vehicles";
+
+  if (isVehicle) {
+    const cheapestCar = [...singaporeShoppingKnowledge.vehicles.models]
+      .sort((first, second) => first.price - second.price)[0];
+    const requestedCar = findVehicleModels(question)[0] ?? cheapestCar;
+    if (!monthlyIncome) {
+      return {
+        text: `${requestedCar.brand} ${requestedCar.model} is listed at ${shoppingPrice(requestedCar.price)} upfront, including estimated COE. The lowest price in the supplied list is ${shoppingPrice(cheapestCar.price)}. A car also has insurance, road tax, petrol or electricity, parking, ERP and maintenance costs. I can't judge affordability from the purchase price alone. Share your monthly take-home income, regular bills/debts, savings and actual running-cost quotes for an illustrative budget check. Don't take on a loan just to make the upfront price seem smaller.\n\n${shoppingEstimateNotice}\n\nThis is an illustration, not personal financial advice.`,
+        table: null,
+      };
+    }
+    const runningCosts = { min: 800, max: 1500 };
+    const lowShare = Math.round((runningCosts.min / monthlyIncome) * 100);
+    const highShare = Math.round((runningCosts.max / monthlyIncome) * 100);
+    const monthsOfIncome = Math.round((requestedCar.price / monthlyIncome) * 10) / 10;
+    shoppingConversationContext.categoryId = "vehicles";
+    shoppingConversationContext.vehicles = [requestedCar];
+    shoppingConversationContext.monthlyIncome = monthlyIncome;
+    return {
+      text: `Using the monthly income you gave (${shoppingPrice(monthlyIncome)}), ${requestedCar.brand} ${requestedCar.model} costs ${shoppingPrice(requestedCar.price)} upfront—about ${monthsOfIncome} months of that income before bills or savings. That comparison is only to show scale, not a savings target.\n\nAn unverified planning example for running costs is ${shoppingPrice(runningCosts.min)} to ${shoppingPrice(runningCosts.max)} per month before any loan payment (about ${lowShare}% to ${highShare}% of that income). Actual insurance, road tax, energy, parking, ERP and maintenance costs vary. This does not show that a car is affordable: first protect rent, food, bills, debt payments, regular savings and emergency savings. Do not rely on a loan to make an unaffordable purchase look affordable.\n\n${shoppingEstimateNotice}\n\nThis is an illustration, not personal financial advice.`,
+      table: makeShoppingTable(
+        ["Planning item", "Illustrative amount (SGD)", "What it means"],
+        [
+          [`${requestedCar.brand} ${requestedCar.model} upfront`, shoppingPrice(requestedCar.price), "Preliminary estimate including COE"],
+          ["Monthly running costs", `${shoppingPrice(runningCosts.min)} to ${shoppingPrice(runningCosts.max)}`, "Unverified example; excludes loan payments"],
+        ],
+      ),
+    };
+  }
+
+  if (!profile) {
+    return {
+      text: "I need to know what you are considering before I can compare it with your budget. Share the item, your budget or monthly take-home pay, and the bills or savings you need to protect. Having enough for the upfront price alone does not prove a purchase is affordable.",
+      table: null,
+    };
+  }
+  const estimate = profile.min === undefined ? "No reliable offline price range is available for this item." : `The rough range is ${getProfilePriceRange(profile)}.`;
+  const budgetMessage = budget
+    ? ` Your stated budget is ${shoppingPrice(budget)}.`
+    : "";
+  const nextStep = budget
+    ? "That comparison only checks the rough upfront range. It does not show that the full purchase or its ongoing costs fit your finances."
+    : "Share your budget or monthly take-home pay, regular bills and savings goals for a more useful illustration.";
+  shoppingConversationContext.monthlyIncome = monthlyIncome ?? shoppingConversationContext.monthlyIncome;
+  return {
+    text: `${estimate}${budgetMessage} ${nextStep} Add regular bills, debt, savings, delivery, setup and repeat costs before deciding.\n\n${shoppingEstimateNotice}\n\nThis is an illustration, not personal financial advice.`,
+    table: null,
+  };
+};
+
+const getProfileShoppingReply = (question, profiles) => {
+  const profile = profiles[0];
+  const comparison = isComparisonQuestion(question) || profiles.length > 1;
+  shoppingConversationContext.categoryId = profile.categoryId;
+  shoppingConversationContext.profiles = profiles;
+  shoppingConversationContext.vehicles = [];
+  shoppingConversationContext.budget = getShoppingBudget(question) ?? shoppingConversationContext.budget;
+  shoppingConversationContext.monthlyIncome = getMonthlyIncome(question) ?? shoppingConversationContext.monthlyIncome;
+  if (isAffordabilityQuestion(question)) {
+    return getAffordabilityReply(question, profile);
+  }
+
+  const textParts = profiles.map((item) =>
+    `${item.name}: ${item.min === undefined ? item.range : getProfilePriceRange(item)}. ${item.advantages} ${item.disadvantages} Extra costs: ${item.costs}`,
+  );
+  const cheaperOptions = profiles
+    .map((item) => item.cheaper)
+    .filter(Boolean);
+  if (cheaperOptions.length > 0) {
+    textParts.push(`Cheaper ideas: ${[...new Set(cheaperOptions)].join("; ")}.`);
+  }
+  textParts.push(
+    "Worth buying? It depends on your budget, how often you will use it and whether a lower-cost option meets the need. Share your budget and the features that matter for a more useful recommendation.",
+    shoppingEstimateNotice,
+  );
+
+  let table = null;
+  if (comparison) {
+    const rows = profiles.map((item) => [
+      item.name,
+      item.min === undefined ? item.range : getProfilePriceRange(item),
+      item.cheaper ?? "Compare the features you will actually use.",
+    ]);
+    if (profiles.length === 1 && profile.min !== undefined) {
+      const span = profile.max - profile.min;
+      const lowMax = Math.round((profile.min + span / 3) / 10) * 10;
+      const midMax = Math.round((profile.min + 2 * span / 3) / 10) * 10;
+      rows.splice(
+        0,
+        rows.length,
+        [`Lower-cost ${profile.name.toLowerCase()}`, `${shoppingPrice(profile.min)} to ${shoppingPrice(lowMax)}`, "Lower upfront cost; check that it meets your needs."],
+        [`Mid-range ${profile.name.toLowerCase()}`, `${shoppingPrice(lowMax)} to ${shoppingPrice(midMax)}`, "Balance features against cost; compare actual models."],
+        [`Higher-cost ${profile.name.toLowerCase()}`, `${shoppingPrice(midMax)} to ${shoppingPrice(profile.max)}`, "More expensive is not automatically better value."],
+      );
+    }
+    table = makeShoppingTable(["Option", "Estimated price (SGD)", "Value note"], rows);
+  }
+
+  return { text: textParts.join("\n\n"), table };
+};
+
+const getSingaporeShoppingReply = (question) => {
+  const vehicleMatches = findVehicleModels(question);
+  const hasVehicleTopic = vehicleMatches.length > 0 ||
+    singaporeShoppingKnowledge.vehicles.terms.some((term) =>
+      shoppingTextHasTerm(question, term),
+    );
+  const profiles = findShoppingProfiles(question);
+  const followUp = /\b(it|they|them|those|these|which|cheaper|cost|insurance|running costs|what about)\b/i.test(question);
+  const asksUnpricedVehicleType =
+    /\b(motorcycle|motorbike|used car|used vehicle|electric vehicle|electric car|ev)\b/i.test(question) &&
+    vehicleMatches.length === 0;
+
+  if (hasVehicleTopic) {
+    if (asksUnpricedVehicleType && isAffordabilityQuestion(question)) {
+      return {
+        text: "I don't have a trustworthy price range for that vehicle type in the supplied data, so I can't estimate affordability. Get a current upfront quote and include insurance, road tax, petrol or electricity, parking, ERP and maintenance. Compare those costs with your take-home pay, essential bills, debts and savings; don't use a loan to hide a shortfall. This is general guidance, not personal financial advice.",
+        table: null,
+      };
+    }
+    return isAffordabilityQuestion(question)
+      ? getAffordabilityReply(question, { categoryId: "vehicles" })
+      : getVehicleReply(
+          question,
+          followUp ? shoppingConversationContext.vehicles : [],
+        );
+  }
+  if (profiles.length > 0) {
+    return getProfileShoppingReply(question, profiles);
+  }
+  if (followUp && shoppingConversationContext.categoryId === "vehicles") {
+    return isAffordabilityQuestion(question)
+      ? getAffordabilityReply(question, { categoryId: "vehicles" })
+      : getVehicleReply(question, shoppingConversationContext.vehicles);
+  }
+  if (followUp && shoppingConversationContext.profiles.length > 0) {
+    return getProfileShoppingReply(
+      question,
+      shoppingConversationContext.profiles,
+    );
+  }
+  if (/\b(buy or rent|rent or buy|better to buy|better to rent)\b/i.test(question)) {
+    shoppingConversationContext.categoryId = "housing";
+    return {
+      text: "Renting usually means a smaller upfront commitment and more flexibility, but rent continues and does not buy the home. Buying may suit a longer stay, but needs a large upfront payment and brings loan interest, maintenance and other costs. Compare the likely time in the home, deposit, monthly payment, fees, savings and flexibility; check current HDB eligibility and prices before deciding.\n\nThis assistant has no live housing listings, so it cannot say which is cheaper for your situation.",
+      table: makeShoppingTable(
+        ["Choice", "Possible advantage", "Costs and trade-offs"],
+        [
+          ["Rent", "More flexibility and usually less upfront than buying", "Ongoing rent, deposit, utilities and lease conditions"],
+          ["Buy", "May suit a long-term home plan", "Large upfront payment, loan interest, fees, repairs and less flexibility"],
+        ],
+      ),
+    };
+  }
+  if (/\b(move|moving|new home|new house)\b/i.test(question)) {
+    return {
+      text: "Buy essentials first: a safe place to sleep, basic cooking and cleaning items, and anything needed for work or school. Measure rooms before buying furniture. Delay decor and upgrades until you know what you actually use. Share your move-in budget and household size and I can help make a priority list.",
+      table: null,
+    };
+  }
+  if (/\b(what can i buy|what should i buy)\b/i.test(question)) {
+    const budget = getShoppingBudget(question);
+    return {
+      text: `${budget ? `With ${shoppingPrice(budget)},` : "With your budget,"} I need to know the category and what matters most before suggesting options. Tell me whether you mean electronics, home items, transport, education, or everyday needs. Keep rent, bills, debt payments and savings separate from shopping money.`,
+      table: null,
+    };
+  }
+  return { text: getMoneyHelpReply(question), table: null };
+};
+
 const appendMoneyHelpMessage = (className, message) => {
   const paragraph = document.createElement("p");
   paragraph.className = className;
   paragraph.textContent = message;
   moneyHelpChatLog.append(paragraph);
+};
+
+const appendMoneyHelpReply = (reply) => {
+  const message = document.createElement("div");
+  message.className = "helper-message shopping-assistant-message";
+  const paragraph = document.createElement("p");
+  paragraph.textContent = reply.text;
+  message.append(paragraph);
+
+  if (reply.table) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "shopping-comparison-wrapper";
+    const table = document.createElement("table");
+    table.className = "shopping-comparison";
+    const head = document.createElement("thead");
+    const headingRow = document.createElement("tr");
+    reply.table.headers.forEach((label) => {
+      const heading = document.createElement("th");
+      heading.scope = "col";
+      heading.textContent = label;
+      headingRow.append(heading);
+    });
+    head.append(headingRow);
+
+    const body = document.createElement("tbody");
+    reply.table.rows.forEach((values) => {
+      const row = document.createElement("tr");
+      values.forEach((value) => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.append(cell);
+      });
+      body.append(row);
+    });
+    table.append(head, body);
+    wrapper.append(table);
+    message.append(wrapper);
+  }
+  moneyHelpChatLog.append(message);
 };
 
 moneyHelpForm.addEventListener("submit", (event) => {
@@ -1901,7 +2533,7 @@ moneyHelpForm.addEventListener("submit", (event) => {
   }
 
   appendMoneyHelpMessage("user-message", question);
-  appendMoneyHelpMessage("helper-message", getMoneyHelpReply(question));
+  appendMoneyHelpReply(getSingaporeShoppingReply(question));
   moneyHelpForm.reset();
 });
 
@@ -2138,6 +2770,12 @@ const startPlantCareAction = (actionName) => {
   saveMoneyState();
   updateMoneyBalance();
   updatePlantActionCounters();
+  if (actionName === "water") {
+    recordDashboardActivity("Watered your plant.");
+    completeDailyMission("water");
+  } else {
+    recordDashboardActivity("Fertilized your plant.");
+  }
 
   window.setTimeout(() => {
     plantScene.classList.remove(action.effectClass);
@@ -2253,6 +2891,7 @@ const usePlantInventoryItem = (itemId) => {
   renderPlantShopCatalog();
   renderPlantInventory();
   setPlantInventoryStatus(useMessage);
+  recordDashboardActivity(`Used ${item.name} for your plant.`);
 };
 
 const highestAvailablePlantUpgradeTier = (upgradeKey) => {
@@ -2446,6 +3085,7 @@ const purchasePlantShopProduct = (productId) => {
   updatePlantProgress();
   renderPlantInventory();
   showPlantShopStatus(purchaseMessage);
+  recordDashboardActivity(`Purchased ${product.name}.`);
 };
 
 const accruePassivePlantExperience = (now = Date.now()) => {
@@ -2530,27 +3170,37 @@ const updateDailySpending = () => {
 
 const resetDailySpendingIfNeeded = () => {
   const today = todayDateKey();
-  if (moneyState.date === today) {
+  const missionsNeedReset = moneyState.dailyMissions.date !== today;
+  const spendingNeedsReset = moneyState.date !== today;
+  if (!missionsNeedReset && !spendingNeedsReset) {
     return;
   }
 
-  moneyState.dailySpent = 0;
-  moneyState.wateringUsesToday = 0;
-  moneyState.fertilizerUsesToday = 0;
-  moneyState.date = today;
+  if (spendingNeedsReset) {
+    moneyState.dailySpent = 0;
+    moneyState.wateringUsesToday = 0;
+    moneyState.fertilizerUsesToday = 0;
+    moneyState.date = today;
+  }
+  if (missionsNeedReset) {
+    moneyState.dailyMissions = { date: today, completed: [] };
+  }
   saveMoneyState();
   updateDailySpending();
   updatePlantActionCounters();
+  renderDailyMissions();
 };
 
 const scheduleDailyReset = () => {
   const now = new Date();
-  const nextMidnight = new Date(now);
-  nextMidnight.setHours(24, 0, 0, 0);
+  const { hour, minute, second } = singaporeDateParts(now);
+  const millisecondsUntilMidnight =
+    ((24 * 60 - hour * 60 - minute) * 60 - second) * 1000 -
+    now.getMilliseconds();
   window.setTimeout(() => {
     resetDailySpendingIfNeeded();
     scheduleDailyReset();
-  }, nextMidnight.getTime() - now.getTime());
+  }, millisecondsUntilMidnight);
 };
 
 const setShopPurchaseStatus = (message, isError = false) => {
@@ -2574,6 +3224,7 @@ buySpinTokenPackButton.addEventListener("click", () => {
   saveMoneyState();
   updateMoneyBalance();
   setShopPurchaseStatus("You bought 1 spin token. Happy spinning!");
+  recordDashboardActivity("Purchased 1 spin token.");
 });
 
 let wheelSpinInProgress = false;
@@ -2643,6 +3294,7 @@ const startWheelSpin = () => {
   saveMoneyState();
   updateMoneyBalance();
   renderPlantInventory();
+  recordDashboardActivity(`Won a prize: ${prizeMessage}`);
   wheelSpinInProgress = true;
   updateWheelSpinButtonState();
   setWheelStatus("The wheel is spinning...");
@@ -2738,6 +3390,9 @@ marketStockList.addEventListener("click", (event) => {
 
   saveMoneyState();
   renderMarket();
+  recordDashboardActivity(
+    `${button.dataset.marketAction === "buy" ? "Bought" : "Sold"} ${formatNumber(shares)} share${shares === 1 ? "" : "s"} of ${asset.name}.`,
+  );
 });
 
 settingsBackgroundColorInput.addEventListener("change", () => {
@@ -2831,6 +3486,12 @@ balanceButtons.forEach((button) => {
     updateMoneyBalance();
     updatePlantProgress();
     updateDailySpending();
+    if (change > 0) {
+      recordDashboardActivity(`Added ${formatMoney(amount)} to your balance.`);
+      completeDailyMission("deposit");
+    } else {
+      recordDashboardActivity(`Spent ${formatMoney(amount)} from your balance.`);
+    }
   });
 });
 
@@ -2869,6 +3530,8 @@ setMarketMode("investing");
 renderMarket();
 updateDailySpending();
 updatePlantActionCounters();
+renderDailyMissions();
+renderDashboardActivities();
 scheduleDailyReset();
 window.setInterval(accruePassivePlantExperience, 60 * 1000);
 window.setInterval(updateMarketPrices, 60 * 1000);
