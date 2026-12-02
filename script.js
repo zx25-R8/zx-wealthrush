@@ -470,6 +470,7 @@ try {
   moneyState.tokens = 0;
   moneyState.plantLevel = 1;
   moneyState.plantExperience = 0;
+  moneyState.inventory = defaultPlantInventory();
   moneyState.plantUpgrades.sunlightUpdatedAt = Date.now();
   moneyState.marketCash = 1000;
   moneyState.marketHoldings = defaultMarketHoldings();
@@ -1752,7 +1753,7 @@ const awardCreditsForDeposit = (amount) => {
   moneyState.creditRemainder =
     Math.round((accumulatedDollars - earnedCredits) * 100) / 100;
   moneyState.credits += earnedCredits;
-  awardPlantExperience(earnedCredits);
+  awardPlantExperience(earnedCredits, "unmodified");
 };
 
 const plantCareOptions = {
