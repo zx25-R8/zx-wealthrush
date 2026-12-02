@@ -140,6 +140,8 @@ const marketAssets = [
 ];
 const defaultMarketHoldings = () =>
   Object.fromEntries(marketAssets.map((asset) => [asset.id, 0]));
+const defaultMarketAverageBuyPrices = () =>
+  Object.fromEntries(marketAssets.map((asset) => [asset.id, 0]));
 const defaultMarketPrices = () =>
   Object.fromEntries(
     marketAssets.map((asset) => [asset.id, asset.startingPrice]),
@@ -204,6 +206,9 @@ const isValidMarketHoldings = (holdings) =>
   Object.values(holdings).every(
     (shares) => Number.isSafeInteger(shares) && shares >= 0,
   );
+const isValidMarketAverageBuyPrices = (prices) =>
+  hasMarketAssetKeys(prices) &&
+  Object.values(prices).every((price) => Number.isFinite(price) && price >= 0);
 const isValidMarketPrices = (prices) =>
   hasMarketAssetKeys(prices) &&
   Object.values(prices).every((price) => Number.isFinite(price) && price > 0);
@@ -286,6 +291,7 @@ const defaultMoneyState = () => ({
   plantUpgrades: defaultPlantUpgrades(),
   marketCash: 1000,
   marketHoldings: defaultMarketHoldings(),
+  marketAverageBuyPrices: defaultMarketAverageBuyPrices(),
   marketPrices: defaultMarketPrices(),
   marketPriceHistory: defaultMarketPriceHistory(),
 });
@@ -320,6 +326,8 @@ const isValidMoneyState = (state) =>
     (Number.isFinite(state.marketCash) && state.marketCash >= 0)) &&
   (state.marketHoldings === undefined ||
     isValidMarketHoldings(state.marketHoldings)) &&
+  (state.marketAverageBuyPrices === undefined ||
+    isValidMarketAverageBuyPrices(state.marketAverageBuyPrices)) &&
   (state.marketPrices === undefined || isValidMarketPrices(state.marketPrices)) &&
   (state.marketPriceHistory === undefined ||
     isValidMarketPriceHistory(state.marketPriceHistory)) &&
@@ -391,6 +399,10 @@ try {
       marketHoldings: {
         ...defaultMarketHoldings(),
         ...parsedState.marketHoldings,
+      },
+      marketAverageBuyPrices: {
+        ...defaultMarketAverageBuyPrices(),
+        ...parsedState.marketAverageBuyPrices,
       },
       marketPrices: {
         ...defaultMarketPrices(),
@@ -474,6 +486,7 @@ try {
   moneyState.plantUpgrades.sunlightUpdatedAt = Date.now();
   moneyState.marketCash = 1000;
   moneyState.marketHoldings = defaultMarketHoldings();
+  moneyState.marketAverageBuyPrices = defaultMarketAverageBuyPrices();
   moneyState.marketPrices = defaultMarketPrices();
   moneyState.marketPriceHistory = defaultMarketPriceHistory();
   window.localStorage.setItem(moneyStateStorageKey, JSON.stringify(moneyState));
@@ -847,6 +860,15 @@ const renderMarket = (preserveTradeInputs = false) => {
     const owned = document.createElement("span");
     owned.className = "market-stock-owned";
     const ownedShares = moneyState.marketHoldings[asset.id];
+    const averageBuyPrice = moneyState.marketAverageBuyPrices[asset.id];
+    const costBasis =
+      Math.round(ownedShares * averageBuyPrice * 100) / 100;
+    const marketPerformance = ownedShares === 0 ||
+      moneyState.marketPrices[asset.id] === averageBuyPrice
+      ? "neutral"
+      : moneyState.marketPrices[asset.id] > averageBuyPrice
+        ? "profit"
+        : "loss";
     owned.textContent = `You own ${formatNumber(ownedShares)} share${ownedShares === 1 ? "" : "s"}`;
     priceRow.append(price, owned);
 
@@ -873,8 +895,9 @@ const renderMarket = (preserveTradeInputs = false) => {
     const priceChart = document.createElement("figure");
     priceChart.className = "market-stock-chart";
     const priceChartCaption = document.createElement("figcaption");
-    priceChartCaption.textContent =
-      "Share price changes every minute · oldest to newest";
+    priceChartCaption.textContent = ownedShares === 0
+      ? "Share price changes every minute · oldest to newest"
+      : "Green means above your average buy price; red means below.";
     const chart = document.createElementNS(
       "http://www.w3.org/2000/svg",
       "svg",
@@ -882,9 +905,17 @@ const renderMarket = (preserveTradeInputs = false) => {
     chart.setAttribute("class", "market-price-chart");
     chart.setAttribute("viewBox", `0 0 ${chartWidth} ${chartHeight}`);
     chart.setAttribute("role", "img");
+    const pricePosition = marketPerformance === "profit"
+      ? "above"
+      : marketPerformance === "loss"
+        ? "below"
+        : "at";
+    const positionDescription = ownedShares === 0
+      ? "No shares owned."
+      : `Current price is ${pricePosition} your average buy price of ${formatMoney(averageBuyPrice)}.`;
     chart.setAttribute(
       "aria-label",
-      `Share price history. Low ${formatMoney(lowestPrice)}, high ${formatMoney(highestPrice)}, current ${formatMoney(moneyState.marketPrices[asset.id])}.`,
+      `Share price history. Low ${formatMoney(lowestPrice)}, high ${formatMoney(highestPrice)}, current ${formatMoney(moneyState.marketPrices[asset.id])}. ${positionDescription}`,
     );
     const chartBaseline = document.createElementNS(
       "http://www.w3.org/2000/svg",
@@ -901,6 +932,7 @@ const renderMarket = (preserveTradeInputs = false) => {
     );
     chartLine.setAttribute("points", chartPoints.join(" "));
     chartLine.setAttribute("class", "market-chart-line");
+    chartLine.classList.add(`is-${marketPerformance}`);
     chartLine.setAttribute("fill", "none");
     const [currentX, currentY] = chartPoints[chartPoints.length - 1].split(",");
     const chartCurrentPoint = document.createElementNS(
@@ -911,6 +943,7 @@ const renderMarket = (preserveTradeInputs = false) => {
     chartCurrentPoint.setAttribute("cy", currentY);
     chartCurrentPoint.setAttribute("r", "3");
     chartCurrentPoint.setAttribute("class", "market-chart-point");
+    chartCurrentPoint.classList.add(`is-${marketPerformance}`);
     chart.append(chartBaseline, chartLine, chartCurrentPoint);
     const chartScale = document.createElement("div");
     chartScale.className = "market-chart-scale";
@@ -919,7 +952,12 @@ const renderMarket = (preserveTradeInputs = false) => {
     const highLabel = document.createElement("span");
     highLabel.textContent = `High ${formatMoney(highestPrice)}`;
     chartScale.append(lowLabel, highLabel);
-    priceChart.append(priceChartCaption, chart, chartScale);
+    const costBasisLabel = document.createElement("p");
+    costBasisLabel.className = "market-stock-cost-basis";
+    costBasisLabel.textContent = ownedShares === 0
+      ? "Buy shares to see your purchase cost."
+      : `Avg. buy: ${formatMoney(averageBuyPrice)}/share · Paid for these shares: ${formatMoney(costBasis)}`;
+    priceChart.append(priceChartCaption, chart, chartScale, costBasisLabel);
 
     const quantityLabel = document.createElement("label");
     quantityLabel.className = "market-stock-quantity-label";
@@ -2374,7 +2412,12 @@ marketStockList.addEventListener("click", (event) => {
     }
     moneyState.marketCash =
       Math.round((moneyState.marketCash - total) * 100) / 100;
-    moneyState.marketHoldings[asset.id] += shares;
+    const previousShares = moneyState.marketHoldings[asset.id];
+    const nextShares = previousShares + shares;
+    moneyState.marketAverageBuyPrices[asset.id] =
+      (previousShares * moneyState.marketAverageBuyPrices[asset.id] + total) /
+      nextShares;
+    moneyState.marketHoldings[asset.id] = nextShares;
     const purchaseMessage =
       `Bought ${formatNumber(shares)} share${shares === 1 ? "" : "s"} of ${asset.name} for ${formatMoney(total)}.`;
     const scenarioMessage = applyRandomMarketScenario(asset);
@@ -2391,6 +2434,9 @@ marketStockList.addEventListener("click", (event) => {
     moneyState.marketCash =
       Math.round((moneyState.marketCash + total) * 100) / 100;
     moneyState.marketHoldings[asset.id] -= shares;
+    if (moneyState.marketHoldings[asset.id] === 0) {
+      moneyState.marketAverageBuyPrices[asset.id] = 0;
+    }
     setMarketStatus(
       `Sold ${formatNumber(shares)} share${shares === 1 ? "" : "s"} of ${asset.name} for ${formatMoney(total)}.`,
     );

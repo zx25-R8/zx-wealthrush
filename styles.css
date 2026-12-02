@@ -2135,10 +2135,32 @@ body {
   vector-effect: non-scaling-stroke;
 }
 
+.market-chart-line.is-profit {
+  stroke: #398451;
+}
+
+.market-chart-point.is-profit {
+  fill: #2e7045;
+}
+
+.market-chart-line.is-loss {
+  stroke: #c94d4d;
+}
+
+.market-chart-point.is-loss {
+  fill: #ae3838;
+}
+
 .market-chart-scale {
   display: flex;
   justify-content: space-between;
   gap: 8px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.market-stock-cost-basis {
+  margin: 4px 0 0;
   color: var(--muted);
   font-size: 10px;
 }
