@@ -1,5 +1,166 @@
 const viewButtons = document.querySelectorAll("[data-view-target]");
 const pageViews = document.querySelectorAll("[data-page-view]");
+const touchTooltip = document.createElement("div");
+let touchTooltipTimer;
+let touchTooltipTarget;
+touchTooltip.className = "touch-tooltip";
+touchTooltip.setAttribute("role", "tooltip");
+touchTooltip.hidden = true;
+document.body.append(touchTooltip);
+
+const hideTouchTooltip = () => {
+  touchTooltip.hidden = true;
+  touchTooltip.classList.remove("is-visible");
+  touchTooltipTarget = undefined;
+};
+
+const positionTouchTooltip = () => {
+  if (
+    !touchTooltipTarget ||
+    !touchTooltipTarget.isConnected ||
+    touchTooltipTarget.getClientRects().length === 0
+  ) {
+    hideTouchTooltip();
+    return;
+  }
+
+  const targetBounds = touchTooltipTarget.getBoundingClientRect();
+  const tooltipBounds = touchTooltip.getBoundingClientRect();
+  const margin = 12;
+  const left = Math.max(
+    margin,
+    Math.min(
+      targetBounds.left + (targetBounds.width - tooltipBounds.width) / 2,
+      window.innerWidth - tooltipBounds.width - margin,
+    ),
+  );
+  const belowTarget = targetBounds.bottom + 8;
+  const top = belowTarget + tooltipBounds.height <= window.innerHeight - margin
+    ? belowTarget
+    : Math.max(margin, targetBounds.top - tooltipBounds.height - 8);
+
+  touchTooltip.style.left = `${left}px`;
+  touchTooltip.style.top = `${top}px`;
+};
+
+const showTouchTooltip = (target) => {
+  if (
+    !target.isConnected ||
+    target.getClientRects().length === 0 ||
+    (target instanceof HTMLButtonElement && target.disabled)
+  ) {
+    hideTouchTooltip();
+    return;
+  }
+
+  window.clearTimeout(touchTooltipTimer);
+  touchTooltipTarget = target;
+  touchTooltip.textContent = target.dataset.tooltip;
+  touchTooltip.hidden = false;
+  positionTouchTooltip();
+  requestAnimationFrame(() => {
+    if (touchTooltipTarget === target && !touchTooltip.hidden) {
+      touchTooltip.classList.add("is-visible");
+    }
+  });
+};
+
+const setTooltipDescription = (element, description) => {
+  element.dataset.tooltip = description;
+  element.setAttribute("aria-description", description);
+  if (!(element instanceof HTMLButtonElement)) {
+    element.title = description;
+  }
+};
+
+document.querySelectorAll("[data-tooltip]").forEach((element) => {
+  if (element instanceof HTMLElement) {
+    setTooltipDescription(element, element.dataset.tooltip);
+  }
+});
+
+document.addEventListener(
+  "pointerdown",
+  (event) => {
+    if (event.pointerType !== "touch") {
+      return;
+    }
+
+    const target = event.target;
+    if (!(target instanceof Element)) {
+      return;
+    }
+    const tooltipTarget = target.closest("[data-tooltip]");
+    if (!(tooltipTarget instanceof HTMLElement)) {
+      hideTouchTooltip();
+      return;
+    }
+
+    showTouchTooltip(tooltipTarget);
+    touchTooltipTimer = window.setTimeout(() => {
+      hideTouchTooltip();
+    }, 2400);
+  },
+  true,
+);
+
+document.addEventListener("pointerover", (event) => {
+  if (event.pointerType === "touch") {
+    return;
+  }
+
+  const target = event.target;
+  if (!(target instanceof Element)) {
+    return;
+  }
+  const tooltipTarget = target.closest("[data-tooltip]");
+  if (tooltipTarget instanceof HTMLElement) {
+    showTouchTooltip(tooltipTarget);
+  }
+});
+
+document.addEventListener("pointerout", (event) => {
+  const target = event.target;
+  const relatedTarget = event.relatedTarget;
+  if (
+    touchTooltipTarget &&
+    target instanceof Element &&
+    touchTooltipTarget.contains(target) &&
+    (!(relatedTarget instanceof Node) ||
+      !touchTooltipTarget.contains(relatedTarget))
+  ) {
+    hideTouchTooltip();
+  }
+});
+
+document.addEventListener("focusin", (event) => {
+  const target = event.target;
+  if (!(target instanceof Element)) {
+    return;
+  }
+  const tooltipTarget = target.closest("[data-tooltip]");
+  if (tooltipTarget instanceof HTMLElement) {
+    showTouchTooltip(tooltipTarget);
+  }
+});
+
+document.addEventListener("focusout", (event) => {
+  const target = event.target;
+  const relatedTarget = event.relatedTarget;
+  if (
+    touchTooltipTarget &&
+    target instanceof Element &&
+    touchTooltipTarget.contains(target) &&
+    (!(relatedTarget instanceof Node) ||
+      !touchTooltipTarget.contains(relatedTarget))
+  ) {
+    hideTouchTooltip();
+  }
+});
+
+window.addEventListener("resize", positionTouchTooltip);
+window.addEventListener("scroll", positionTouchTooltip, true);
+
 document.addEventListener("click", (event) => {
   const clickedElement = event.target;
   if (!(clickedElement instanceof Element)) {
@@ -71,6 +232,8 @@ const plantInventoryList = document.getElementById("plant-inventory-list");
 const plantInventoryStatus = document.getElementById("plant-inventory-status");
 const marketCashBalanceLabel = document.getElementById("market-cash-balance");
 const marketPortfolioValueLabel = document.getElementById("market-portfolio-value");
+const marketHoldingsEmpty = document.getElementById("market-holdings-empty");
+const marketHoldingsList = document.getElementById("market-holdings-list");
 const marketModeDescription = document.getElementById("market-mode-description");
 const marketStatus = document.getElementById("market-status");
 const marketStockList = document.getElementById("market-stock-list");
@@ -227,6 +390,17 @@ const defaultPlantInventory = () => ({
   superBloom: 0,
   bioActiveSoil: 0,
   growthTonic: 0,
+  soilLoam: 0,
+  soilCompost: 0,
+  soilBioActive: 0,
+  rootGrowth1: 0,
+  rootGrowth2: 0,
+  rootGrowth3: 0,
+  canopy1: 0,
+  canopy2: 0,
+  canopy3: 0,
+  mycorrhizae: 0,
+  grafting: 0,
 });
 const defaultPlantUpgrades = () => ({
   soilTier: 0,
@@ -477,6 +651,7 @@ try {
 
   // These values and the practice portfolio intentionally reset whenever the page loads.
   moneyState.balance = 0;
+  moneyState.allowance = defaultDailyAllowance;
   moneyState.credits = 0;
   moneyState.creditRemainder = 0;
   moneyState.tokens = 0;
@@ -586,6 +761,11 @@ if (moneyState.date !== todayDateKey()) {
   saveMoneyState();
 }
 
+if (moneyState.dailySpent !== 0) {
+  moneyState.dailySpent = 0;
+  saveMoneyState();
+}
+
 dailyAllowanceInput.value = moneyState.allowance.toFixed(2);
 
 const moneyFormatter = new Intl.NumberFormat("en-US", {
@@ -608,6 +788,7 @@ const updateMoneyBalance = () => {
   shopTokensLabel.textContent = tokensText;
   wheelTokensLabel.textContent = tokensText;
   budgetChatBalance.textContent = `Your current balance is ${balanceText}.`;
+  updateWheelSpinButtonState();
   renderPlantShopCatalog();
 };
 
@@ -816,6 +997,21 @@ const renderMarket = (preserveTradeInputs = false) => {
     Math.round((moneyState.marketCash + sharesValue) * 100) / 100;
   marketCashBalanceLabel.textContent = formatMoney(moneyState.marketCash);
   marketPortfolioValueLabel.textContent = formatMoney(portfolioValue);
+  const ownedAssets = marketAssets.filter(
+    (asset) => moneyState.marketHoldings[asset.id] > 0,
+  );
+  const holdingRows = ownedAssets.map((asset) => {
+    const shares = moneyState.marketHoldings[asset.id];
+    const averageBuyPrice = moneyState.marketAverageBuyPrices[asset.id];
+    const totalPaid = Math.round(shares * averageBuyPrice * 100) / 100;
+    const row = document.createElement("li");
+    row.textContent =
+      `${asset.name} (${asset.symbol}): ${formatNumber(shares)} share${shares === 1 ? "" : "s"} · Paid ${formatMoney(totalPaid)}`;
+    return row;
+  });
+  marketHoldingsList.replaceChildren(...holdingRows);
+  marketHoldingsEmpty.hidden = ownedAssets.length > 0;
+  marketHoldingsList.hidden = ownedAssets.length === 0;
   const previousQuantities = preserveTradeInputs
     ? new Map(
         [...marketStockList.querySelectorAll("[data-market-quantity]")].map(
@@ -970,6 +1166,7 @@ const renderMarket = (preserveTradeInputs = false) => {
     quantityInput.value = previousQuantities.get(asset.id) ?? "1";
     quantityInput.dataset.marketQuantity = "";
     quantityInput.setAttribute("aria-label", `Number of ${asset.name} shares`);
+    setTooltipDescription(quantityInput, "Enter a whole number of shares to buy or sell.");
     quantityLabel.append(quantityInput);
     const tradingWarning = document.createElement("p");
     tradingWarning.className = "market-trading-warning";
@@ -987,6 +1184,12 @@ const renderMarket = (preserveTradeInputs = false) => {
       button.setAttribute(
         "aria-label",
         `${action === "buy" ? "Buy" : "Sell"} ${asset.name} shares`,
+      );
+      setTooltipDescription(
+        button,
+        action === "buy"
+          ? `Buy ${asset.name} shares with virtual cash at the current simulated price.`
+          : `Sell shares you own in ${asset.name} for their current simulated value.`,
       );
       actions.append(button);
     }
@@ -1152,27 +1355,30 @@ const plantShopProducts = [
     category: "Soil upgrades",
     name: "Loam",
     price: 20,
-    description: "Raises sunlight growth from 1 to 2 XP per minute.",
+    description: "One-time use: permanently raises sunlight growth from 1 to 2 XP per minute.",
     upgrade: "soilTier",
     tier: 1,
+    inventoryKey: "soilLoam",
   },
   {
     id: "soil-compost",
     category: "Soil upgrades",
     name: "Rich Compost",
     price: 50,
-    description: "Raises sunlight growth to 4 XP per minute.",
+    description: "One-time use: permanently raises sunlight growth to 4 XP per minute.",
     upgrade: "soilTier",
     tier: 2,
+    inventoryKey: "soilCompost",
   },
   {
     id: "soil-bio-active",
     category: "Soil upgrades",
     name: "Bio-Active Soil",
     price: 100,
-    description: "Raises sunlight growth to 8 XP per minute.",
+    description: "One-time use: permanently raises sunlight growth to 8 XP per minute.",
     upgrade: "soilTier",
     tier: 3,
+    inventoryKey: "soilBioActive",
   },
   {
     id: "fertilizer-liquid",
@@ -1214,6 +1420,7 @@ const plantShopProducts = [
     description: "Watering and fertiliser XP multiplier becomes 1.2x.",
     upgrade: "rootTier",
     tier: 1,
+    inventoryKey: "rootGrowth1",
   },
   {
     id: "root-growth-2",
@@ -1223,6 +1430,7 @@ const plantShopProducts = [
     description: "Watering and fertiliser XP multiplier becomes 1.5x.",
     upgrade: "rootTier",
     tier: 2,
+    inventoryKey: "rootGrowth2",
   },
   {
     id: "root-growth-3",
@@ -1232,6 +1440,7 @@ const plantShopProducts = [
     description: "Watering and fertiliser XP multiplier becomes 2x.",
     upgrade: "rootTier",
     tier: 3,
+    inventoryKey: "rootGrowth3",
   },
   {
     id: "canopy-1",
@@ -1241,6 +1450,7 @@ const plantShopProducts = [
     description: "Sunlight XP multiplier becomes 1.2x.",
     upgrade: "canopyTier",
     tier: 1,
+    inventoryKey: "canopy1",
   },
   {
     id: "canopy-2",
@@ -1250,6 +1460,7 @@ const plantShopProducts = [
     description: "Sunlight XP multiplier becomes 1.5x.",
     upgrade: "canopyTier",
     tier: 2,
+    inventoryKey: "canopy2",
   },
   {
     id: "canopy-3",
@@ -1259,6 +1470,7 @@ const plantShopProducts = [
     description: "Sunlight XP multiplier becomes 2x.",
     upgrade: "canopyTier",
     tier: 3,
+    inventoryKey: "canopy3",
   },
   {
     id: "mycorrhizae",
@@ -1267,6 +1479,7 @@ const plantShopProducts = [
     price: 100,
     description: "Boosts both sunlight XP and fertiliser XP by 1.5x.",
     kind: "mycorrhizae",
+    inventoryKey: "mycorrhizae",
   },
   {
     id: "grafting",
@@ -1275,11 +1488,12 @@ const plantShopProducts = [
     price: 150,
     description: "A one-time purchase for a permanent 1.1x XP multiplier. It won't reset your progress.",
     kind: "grafting",
+    inventoryKey: "grafting",
   },
 ];
 const plantGrowthStageFor = (level) =>
   [...plantGrowthStages].reverse().find((stage) => level >= stage.level);
-const plantInventoryItems = [
+const consumablePlantInventoryItems = [
   {
     id: "growth-tonic",
     name: "Growth Tonic",
@@ -1347,6 +1561,59 @@ const plantInventoryItems = [
     source: "fertilizer",
     startsTimedBoost: true,
   },
+];
+const storedPlantUpgradeItems = plantShopProducts
+  .filter((product) => product.inventoryKey && !product.experience)
+  .map((product) => {
+    const previousTier = product.upgrade
+      ? plantShopProducts.find(
+          (item) =>
+            item.upgrade === product.upgrade &&
+            item.tier === product.tier - 1,
+        )
+      : null;
+    return {
+      id: product.id,
+      name: product.name,
+      description: previousTier
+        ? `Use after ${previousTier.name} is active. ${product.description}`
+        : product.description,
+      getCount: () => moneyState.inventory[product.inventoryKey],
+      consume: () => {
+        moneyState.inventory[product.inventoryKey] -= 1;
+      },
+      canUse: () =>
+        product.upgrade
+          ? moneyState.plantUpgrades[product.upgrade] + 1 === product.tier
+          : product.kind === "mycorrhizae"
+            ? !moneyState.plantUpgrades.mycorrhizae
+            : !moneyState.plantUpgrades.grafted,
+      activate: () => {
+        if (product.upgrade) {
+          moneyState.plantUpgrades[product.upgrade] = product.tier;
+          if (product.upgrade === "soilTier") {
+            return `Sunlight now gives ${formatNumber(sunlightXpPerMinute())} XP per minute.`;
+          }
+          const multiplier = product.upgrade === "rootTier"
+            ? rootGrowthMultipliers[product.tier]
+            : canopyGrowthMultipliers[product.tier];
+          return `Its multiplier is now ${formatMultiplier(multiplier)}.`;
+        }
+        if (product.kind === "mycorrhizae") {
+          moneyState.plantUpgrades.mycorrhizae = true;
+          return "Sunlight and fertiliser XP are now boosted.";
+        }
+        if (product.kind === "grafting") {
+          moneyState.plantUpgrades.grafted = true;
+          return "Your plant now has a permanent 1.1x XP multiplier.";
+        }
+        throw new Error(`Plant shop product has no activation effect: ${product.id}`);
+      },
+    };
+  });
+const plantInventoryItems = [
+  ...consumablePlantInventoryItems,
+  ...storedPlantUpgradeItems,
 ];
 const unlockedPlantMutations = () =>
   plantMutations.filter((mutation) => moneyState.plantLevel >= mutation.level);
@@ -1437,6 +1704,7 @@ const renderBudgetItems = () => {
     removeButton.type = "button";
     removeButton.textContent = "Remove";
     removeButton.setAttribute("aria-label", `Remove ${item.name}`);
+    setTooltipDescription(removeButton, `Remove ${item.name} from your saved budget list.`);
     removeButton.addEventListener("click", () => {
       budgetItems.splice(index, 1);
       const saved = saveBudgetItems();
@@ -1595,12 +1863,12 @@ const moneyHelpTopics = [
     reply: "When you get your allowance or other money, decide how much to save first. Then plan how to use the rest, and keep a note of what you spend.",
   },
   {
-    pattern: /\b(invest|investment|stocks?|crypto)\b/,
-    reply: "Investments can lose money and can be complicated. Don't invest or share account details without talking it through with a trusted adult first.",
+    pattern: /\b(invest(?:ing|ment)?|stocks?|crypto)\b/,
+    reply: "Investing can feel confusing. Start by learning what an investment is and how it can lose value as well as gain value. Use the pretend Market simulator to practise without real money. For real investing, don't rush or use money you need; talk it through with a trusted adult. This helper isn't personal financial advice.",
   },
 ];
 const moneyRelatedPattern =
-  /\b(money|cash|finance|financial|budget|balance|cost|price|afford|debt|owe|borrow|loan|bill|payment|allowance|pocket money|income|paycheck|earnings?|bank|saving|savings|spending|invest(?:ment)?|trad(?:e|ing)|buy(?:ing)?|sell(?:ing)?|shares?|stocks?|stock market|market simulator|crypto)\b/;
+  /\b(money|cash|finance|financial|budget|balance|cost|price|afford|debt|owe|borrow|loan|bill|payment|allowance|pocket money|income|paycheck|earnings?|bank|saving|savings|spending|invest(?:ing|ment)?|trad(?:e|ing)|buy(?:ing)?|sell(?:ing)?|shares?|stocks?|stock market|market simulator|crypto)\b/;
 const explicitlyUnrelatedPattern =
   /\b(not (?:about|related to) (?:money|finances?)|not a financial problem|unrelated to (?:money|finances?))\b/;
 
@@ -1722,8 +1990,6 @@ const updatePlantProgress = () => {
 };
 
 const awardPlantLevelReward = (level) => {
-  moneyState.credits += 5;
-
   if (level % 10 === 0) {
     if (level <= moneyState.lastRewardedPlantMilestone) {
       return;
@@ -1732,9 +1998,7 @@ const awardPlantLevelReward = (level) => {
     const rewardType = ((level / 10) - 1) % 3;
     if (rewardType === 0) {
       moneyState.tokens += 2;
-    } else if (rewardType === 1) {
-      moneyState.credits += 30;
-    } else {
+    } else if (rewardType === 2) {
       const boostStartedAt = Date.now();
       moneyState.plantUpgrades.fertilizerBoostStartedAt = boostStartedAt;
       moneyState.plantUpgrades.fertilizerBoostUntil =
@@ -1790,7 +2054,8 @@ const awardCreditsForDeposit = (amount) => {
 
   moneyState.creditRemainder =
     Math.round((accumulatedDollars - earnedCredits) * 100) / 100;
-  moneyState.credits += earnedCredits;
+  moneyState.credits =
+    Math.round((moneyState.credits + amount) * 100) / 100;
   awardPlantExperience(earnedCredits, "unmodified");
 };
 
@@ -1935,8 +2200,9 @@ const renderPlantInventory = () => {
     useButton.type = "button";
     useButton.dataset.inventoryItem = item.id;
     useButton.textContent = "Use";
-    useButton.disabled = count === 0;
+    useButton.disabled = count === 0 || Boolean(item.canUse && !item.canUse());
     useButton.setAttribute("aria-label", `Use ${item.name}`);
+    setTooltipDescription(useButton, `Use ${item.name} to apply its effect to your plant.`);
     row.append(details, useButton);
     return row;
   });
@@ -1952,18 +2218,33 @@ const usePlantInventoryItem = (itemId) => {
     setPlantInventoryStatus(`You don't have any ${item.name} to use.`, true);
     return;
   }
+  if (item.canUse && !item.canUse()) {
+    setPlantInventoryStatus(
+      `${item.name} can only be used after the previous upgrade is active.`,
+      true,
+    );
+    return;
+  }
 
   accruePassivePlantExperience();
   item.consume();
-  const now = Date.now();
-  const experience = awardPlantExperience(
-    item.experience,
-    item.source,
-    !item.startsTimedBoost,
-  );
-  if (item.startsTimedBoost) {
-    moneyState.plantUpgrades.fertilizerBoostStartedAt = now;
-    moneyState.plantUpgrades.fertilizerBoostUntil = now + 60 * 60 * 1000;
+  let useMessage;
+  if (item.activate) {
+    useMessage = `${item.name} activated. ${item.activate()}`;
+  } else {
+    const now = Date.now();
+    const experience = awardPlantExperience(
+      item.experience,
+      item.source,
+      !item.startsTimedBoost,
+    );
+    if (item.startsTimedBoost) {
+      moneyState.plantUpgrades.fertilizerBoostStartedAt = now;
+      moneyState.plantUpgrades.fertilizerBoostUntil = now + 60 * 60 * 1000;
+    }
+    useMessage = item.startsTimedBoost
+      ? `${item.name} used. Your plant gained ${formatNumber(experience)} XP and double XP is active for 1 hour.`
+      : `${item.name} used. Your plant gained ${formatNumber(experience)} XP.`;
   }
 
   saveMoneyState();
@@ -1971,11 +2252,20 @@ const usePlantInventoryItem = (itemId) => {
   updatePlantProgress();
   renderPlantShopCatalog();
   renderPlantInventory();
-  setPlantInventoryStatus(
-    item.startsTimedBoost
-      ? `${item.name} used. Your plant gained ${formatNumber(experience)} XP and double XP is active for 1 hour.`
-      : `${item.name} used. Your plant gained ${formatNumber(experience)} XP.`,
-  );
+  setPlantInventoryStatus(useMessage);
+};
+
+const highestAvailablePlantUpgradeTier = (upgradeKey) => {
+  let tier = moneyState.plantUpgrades[upgradeKey];
+  while (true) {
+    const nextProduct = plantShopProducts.find(
+      (product) => product.upgrade === upgradeKey && product.tier === tier + 1,
+    );
+    if (!nextProduct || moneyState.inventory[nextProduct.inventoryKey] < 1) {
+      return tier;
+    }
+    tier += 1;
+  }
 };
 
 const plantShopProductState = (product) => {
@@ -1993,14 +2283,23 @@ const plantShopProductState = (product) => {
   }
   if (product.upgrade) {
     const currentTier = moneyState.plantUpgrades[product.upgrade];
-    if (currentTier >= product.tier) {
+    if (
+      currentTier >= product.tier ||
+      moneyState.inventory[product.inventoryKey] > 0
+    ) {
       return "owned";
     }
-    return product.tier > currentTier + 1 ? "locked" : "available";
+    return product.tier > highestAvailablePlantUpgradeTier(product.upgrade) + 1
+      ? "locked"
+      : "available";
   }
   if (
-    (product.kind === "mycorrhizae" && moneyState.plantUpgrades.mycorrhizae) ||
-    (product.kind === "grafting" && moneyState.plantUpgrades.grafted)
+    (product.kind === "mycorrhizae" &&
+      (moneyState.plantUpgrades.mycorrhizae ||
+        moneyState.inventory[product.inventoryKey] > 0)) ||
+    (product.kind === "grafting" &&
+      (moneyState.plantUpgrades.grafted ||
+        moneyState.inventory[product.inventoryKey] > 0))
   ) {
     return "owned";
   }
@@ -2037,8 +2336,9 @@ const renderPlantShopCatalog = () => {
         button.type = "button";
 
         if (state === "owned") {
-          stateLabel.textContent = "Purchased";
-          button.textContent = "Purchased";
+          const stored = moneyState.inventory[product.inventoryKey] > 0;
+          stateLabel.textContent = stored ? "In your inventory" : "Already active";
+          button.textContent = stored ? "In inventory" : "Already active";
           button.disabled = true;
         } else if (state === "level-locked") {
           const requiredLevel = product.category === "Fertilisers" ? 3 : 7;
@@ -2067,6 +2367,12 @@ const renderPlantShopCatalog = () => {
           button.addEventListener("click", () => purchasePlantShopProduct(product.id));
         }
 
+        setTooltipDescription(
+          button,
+          button.disabled
+            ? stateLabel.textContent
+            : `Buy ${product.name} for ${formatNumber(product.price)} credits and add it to your plant inventory.`,
+        );
         card.replaceChildren(name, description, price, stateLabel, button);
         productGrid.append(card);
       });
@@ -2120,31 +2426,13 @@ const purchasePlantShopProduct = (productId) => {
     return;
   }
 
-  moneyState.credits -= product.price;
-  let purchaseMessage;
-  if (product.inventoryKey) {
-    moneyState.inventory[product.inventoryKey] += 1;
-    purchaseMessage = `${product.name} added to your inventory. Use it when you're ready.`;
-  } else if (product.kind === "mycorrhizae") {
-    moneyState.plantUpgrades.mycorrhizae = true;
-    purchaseMessage = "Mycorrhizae bought. Sunlight and fertiliser XP are now boosted.";
-  } else if (product.kind === "grafting") {
-    moneyState.plantUpgrades.grafted = true;
-    purchaseMessage = "Grafting bought. Your plant now has a permanent 1.1x XP multiplier.";
-  } else if (product.upgrade) {
-    moneyState.plantUpgrades[product.upgrade] = product.tier;
-    if (product.upgrade === "soilTier") {
-      purchaseMessage =
-        `${product.name} bought. Sunlight now gives ${formatNumber(sunlightXpPerMinute())} XP per minute.`;
-    } else {
-      const multiplier = product.upgrade === "rootTier"
-        ? rootGrowthMultipliers[product.tier]
-        : canopyGrowthMultipliers[product.tier];
-      purchaseMessage = `${product.name} bought. Its multiplier is now ${formatMultiplier(multiplier)}.`;
-    }
-  } else {
-    throw new Error(`Plant shop product has no purchase effect: ${product.id}`);
+  if (!product.inventoryKey) {
+    throw new Error(`Plant shop product cannot be stored: ${product.id}`);
   }
+
+  moneyState.credits -= product.price;
+  moneyState.inventory[product.inventoryKey] += 1;
+  const purchaseMessage = `${product.name} added to your inventory. Use it when you're ready.`;
 
   if (product.fertilizerTier) {
     moneyState.plantUpgrades.fertilizerTier = Math.max(
@@ -2290,6 +2578,10 @@ buySpinTokenPackButton.addEventListener("click", () => {
 
 let wheelSpinInProgress = false;
 let wheelRotationDegrees = 0;
+const updateWheelSpinButtonState = () => {
+  wheelSpinButton.disabled =
+    wheelSpinInProgress || moneyState.tokens < tokensPerWheelSpin;
+};
 const setWheelStatus = (message, isError = false) => {
   wheelStatus.textContent = message;
   wheelStatus.classList.toggle("is-error", isError);
@@ -2352,7 +2644,7 @@ const startWheelSpin = () => {
   updateMoneyBalance();
   renderPlantInventory();
   wheelSpinInProgress = true;
-  wheelSpinButton.disabled = true;
+  updateWheelSpinButtonState();
   setWheelStatus("The wheel is spinning...");
 
   const currentAngle = wheelRotationDegrees % 360;
@@ -2362,7 +2654,7 @@ const startWheelSpin = () => {
 
   window.setTimeout(() => {
     wheelSpinInProgress = false;
-    wheelSpinButton.disabled = false;
+    updateWheelSpinButtonState();
     setWheelStatus(prizeMessage);
   }, 3300);
 };

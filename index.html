@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=20261202-15" />
+    <link rel="stylesheet" href="styles.css?v=20261202-21" />
   </head>
   <body>
     <header class="site-header">
@@ -23,6 +23,7 @@
           class="brand"
           type="button"
           data-view-target="home-view"
+          data-tooltip="Return to the WealthRush home page."
           aria-pressed="true"
           aria-label="Show WealthRush home"
         >
@@ -35,6 +36,7 @@
           class="header-tab"
           type="button"
           data-view-target="new-view"
+          data-tooltip="Open the money tab to add or subtract pretend money and set your daily allowance."
           aria-pressed="false"
           aria-label="Open blank tab"
           title="Click me"
@@ -56,6 +58,7 @@
           class="header-tab header-help-tab"
           type="button"
           data-view-target="how-to-use-view"
+          data-tooltip="Open the guide to learn what each game feature does."
           aria-pressed="false"
           aria-label="How to use this website"
           title="How to use this website"
@@ -73,6 +76,7 @@
             class="money-tab"
             type="button"
             data-view-target="blank-view"
+            data-tooltip="Open your plant to watch it grow, earn XP, and care for it."
             aria-pressed="false"
           >
             <svg class="plant-tab-icon" viewBox="0 0 72 80" aria-hidden="true">
@@ -91,6 +95,7 @@
             class="money-tab planner-tab"
             type="button"
             data-view-target="budget-view"
+            data-tooltip="Save spending ideas and compare them with your balance."
             aria-pressed="false"
           >
             <span class="budget-tab-icon" aria-hidden="true">$</span>
@@ -104,6 +109,7 @@
             class="money-tab money-help-tab"
             type="button"
             data-view-target="money-help-view"
+            data-tooltip="Get simple money tips from the on-device helper."
             aria-pressed="false"
           >
             <span class="budget-tab-icon" aria-hidden="true">?</span>
@@ -117,6 +123,7 @@
             class="money-tab shop-tab"
             type="button"
             data-view-target="shop-view"
+            data-tooltip="Buy plant upgrades or prize-wheel tokens using credits."
             aria-pressed="false"
           >
             <svg class="shop-tab-image" viewBox="0 0 160 72" aria-hidden="true">
@@ -139,6 +146,7 @@
             class="money-tab wheel-tab"
             type="button"
             data-view-target="wheel-view"
+            data-tooltip="Use a spin token to win pretend game rewards."
             aria-pressed="false"
           >
             <svg class="wheel-tab-icon" viewBox="0 0 48 48" aria-hidden="true">
@@ -156,6 +164,7 @@
             class="money-tab market-tab"
             type="button"
             data-view-target="market-view"
+            data-tooltip="Practise trading made-up company shares with virtual money."
             aria-pressed="false"
           >
             <span class="budget-tab-icon" aria-hidden="true">↗</span>
@@ -168,6 +177,7 @@
             class="money-tab settings-tab"
             type="button"
             data-view-target="settings-view"
+            data-tooltip="Choose and save a new page background colour."
             aria-pressed="false"
           >
             <span class="budget-tab-icon" aria-hidden="true">⚙</span>
@@ -180,6 +190,7 @@
             class="money-tab music-tab"
             type="button"
             data-view-target="music-view"
+            data-tooltip="Choose and play sounds made by your browser."
             aria-pressed="false"
           >
             <span class="budget-tab-icon" aria-hidden="true">♪</span>
@@ -209,6 +220,59 @@
         </div>
       </section>
 
+      <section class="home-dashboard-bottom" aria-label="Daily missions and recent activity">
+        <div class="dashboard-lower-grid">
+          <section class="dashboard-panel" aria-labelledby="dashboard-missions-title">
+            <div class="dashboard-panel-heading">
+              <h2 id="dashboard-missions-title">Daily missions</h2>
+              <span class="dashboard-panel-badge">3 goals</span>
+            </div>
+            <ul id="dashboard-missions" class="dashboard-missions">
+              <li class="dashboard-mission" data-mission-id="deposit">
+                <div class="dashboard-mission-heading">
+                  <strong>Add money to your balance</strong>
+                  <span id="mission-deposit-count">0 / 1</span>
+                </div>
+                <div id="mission-deposit-bar" class="mission-progress-bar" role="progressbar" aria-label="Add money mission" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+                  <span id="mission-deposit-fill"></span>
+                </div>
+              </li>
+              <li class="dashboard-mission" data-mission-id="budget">
+                <div class="dashboard-mission-heading">
+                  <strong>Add an idea to your budget</strong>
+                  <span id="mission-budget-count">0 / 1</span>
+                </div>
+                <div id="mission-budget-bar" class="mission-progress-bar" role="progressbar" aria-label="Budget planner mission" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+                  <span id="mission-budget-fill"></span>
+                </div>
+              </li>
+              <li class="dashboard-mission" data-mission-id="water">
+                <div class="dashboard-mission-heading">
+                  <strong>Water your plant once</strong>
+                  <span id="mission-water-count">0 / 1</span>
+                </div>
+                <div id="mission-water-bar" class="mission-progress-bar" role="progressbar" aria-label="Water your plant mission" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+                  <span id="mission-water-fill"></span>
+                </div>
+              </li>
+            </ul>
+          </section>
+
+          <section class="dashboard-panel" aria-labelledby="dashboard-activities-title">
+            <div class="dashboard-panel-heading">
+              <div>
+                <p class="dashboard-eyebrow">YOUR LATEST MOVES</p>
+                <h2 id="dashboard-activities-title">Recent activity</h2>
+              </div>
+            </div>
+            <p id="dashboard-activity-empty" class="dashboard-empty-activity">
+              Your latest game actions will show up here.
+            </p>
+            <ul id="dashboard-activities" class="dashboard-activities" aria-live="polite"></ul>
+            <p id="dashboard-status" class="dashboard-status" role="alert" hidden></p>
+          </section>
+        </div>
+      </section>
     </main>
     <main id="blank-view" class="plant-view" data-page-view aria-label="Plant in a pot" hidden>
       <aside class="experience-guide" aria-labelledby="experience-guide-title">
@@ -221,6 +285,7 @@
           class="plant-home-button"
           type="button"
           data-view-target="home-view"
+          data-tooltip="Return to the WealthRush home page."
           aria-pressed="false"
           aria-label="Go to home page"
         >
@@ -314,6 +379,7 @@
             id="plant-inventory-toggle"
             class="plant-inventory-toggle"
             type="button"
+            data-tooltip="Open your inventory to see and use plant items."
             aria-expanded="false"
             aria-controls="plant-inventory-panel"
           >
@@ -372,14 +438,14 @@
         <section class="plant-care" aria-label="Plant care">
           <div class="plant-care-actions">
             <div class="plant-care-option">
-              <button id="water-plant" class="plant-care-button" type="button" data-plant-care="water">
+              <button id="water-plant" class="plant-care-button" type="button" data-plant-care="water" data-tooltip="Spend 20 credits to water your plant and gain XP.">
                 <strong>Water plant</strong>
                 <span>20 credits</span>
               </button>
               <span id="watering-uses" class="plant-care-uses">5 of 5 uses left today</span>
             </div>
             <div class="plant-care-option">
-              <button id="fertilize-plant" class="plant-care-button" type="button" data-plant-care="fertilize">
+              <button id="fertilize-plant" class="plant-care-button" type="button" data-plant-care="fertilize" data-tooltip="Spend 50 credits to fertilize your plant and gain XP.">
                 <strong>Add fertilizer</strong>
                 <span>50 credits</span>
               </button>
@@ -395,6 +461,7 @@
         class="plant-home-button"
         type="button"
         data-view-target="home-view"
+        data-tooltip="Return to the WealthRush home page."
         aria-pressed="false"
         aria-label="Go back to home page"
       >
@@ -415,19 +482,19 @@
             <form id="budget-item-form" class="budget-item-form">
               <div class="budget-field budget-field-wide">
                 <label for="budget-item-name">Item name</label>
-                <input id="budget-item-name" type="text" maxlength="60" required autocomplete="off" />
+                <input id="budget-item-name" type="text" maxlength="60" required autocomplete="off" data-tooltip="Enter the name of something you want to afford." />
               </div>
               <div class="budget-field">
                 <label for="budget-item-price">Price ($)</label>
-                <input id="budget-item-price" type="number" min="0.01" step="0.01" required />
+                <input id="budget-item-price" type="number" min="0.01" step="0.01" required data-tooltip="Enter the item's price in dollars." />
               </div>
               <div class="budget-field">
                 <label for="budget-item-uses">Expected uses</label>
-                <input id="budget-item-uses" type="number" min="1" step="1" required />
+                <input id="budget-item-uses" type="number" min="1" step="1" required data-tooltip="Estimate how many times you expect to use it." />
               </div>
               <div class="budget-field budget-field-wide">
                 <label for="budget-item-usefulness">Usefulness to me</label>
-                <select id="budget-item-usefulness" required>
+                <select id="budget-item-usefulness" required data-tooltip="Rate how useful the item would be to you.">
                   <option value="1">1 - A little useful</option>
                   <option value="2">2</option>
                   <option value="3" selected>3 - Quite useful</option>
@@ -435,7 +502,7 @@
                   <option value="5">5 - Very useful</option>
                 </select>
               </div>
-              <button class="planner-button budget-field-wide" type="submit">Add to my list</button>
+              <button class="planner-button budget-field-wide" type="submit" data-tooltip="Save this idea and its details in your on-device budget list.">Add to my list</button>
             </form>
             <p id="budget-status" class="budget-status" role="status" aria-live="polite" hidden></p>
             <ul id="budget-item-list" class="budget-item-list"></ul>
@@ -457,8 +524,9 @@
                 placeholder="For example: backpack"
                 required
                 autocomplete="off"
+                data-tooltip="Enter something you hope to afford."
               />
-              <button class="planner-button" type="submit">Ask the helper</button>
+              <button class="planner-button" type="submit" data-tooltip="Compare your goal with your balance and saved budget ideas.">Ask the helper</button>
             </form>
             <div id="budget-chat-log" class="budget-chat-log" role="log" aria-live="polite" aria-relevant="additions">
               <p class="helper-message">
@@ -474,6 +542,7 @@
         class="plant-home-button"
         type="button"
         data-view-target="home-view"
+        data-tooltip="Return to the WealthRush home page."
         aria-pressed="false"
         aria-label="Go back to home page"
       >
@@ -492,8 +561,8 @@
           </p>
           <form id="money-help-form" class="money-help-form">
             <label for="money-help-question">What money problem are you facing?</label>
-            <textarea id="money-help-question" rows="4" maxlength="600" required></textarea>
-            <button class="planner-button" type="submit">Get money tips</button>
+            <textarea id="money-help-question" rows="4" maxlength="600" required data-tooltip="Describe a money question for the on-device helper."></textarea>
+            <button class="planner-button" type="submit" data-tooltip="Get simple tips about your money question.">Get money tips</button>
           </form>
           <div
             id="money-help-chat-log"
@@ -515,6 +584,7 @@
         class="plant-home-button"
         type="button"
         data-view-target="home-view"
+        data-tooltip="Return to the WealthRush home page."
         aria-pressed="false"
         aria-label="Go back to home page"
       >
@@ -535,14 +605,14 @@
           <h2 id="spin-token-product-title">1 spin token</h2>
           <p>One token is enough for one spin of the prize wheel.</p>
           <p class="shop-product-price">Price: 10 credits</p>
-          <button id="buy-spin-token-pack" class="shop-buy-button" type="button">
+          <button id="buy-spin-token-pack" class="shop-buy-button" type="button" data-tooltip="Spend 10 credits to get 1 prize-wheel token.">
             Buy 1 token for 10 credits
           </button>
           <p id="shop-purchase-status" class="shop-purchase-status" role="status" aria-live="polite" hidden></p>
         </article>
         <section class="plant-shop-section" aria-labelledby="plant-shop-title">
           <h2 id="plant-shop-title">Plant Upgrade Shelves</h2>
-          <p>Spend credits to grow your plant faster. Sunlight XP builds while you are away, up to 7 days. Upgrades are saved on this device.</p>
+          <p>Spend credits to grow your plant faster. Bought upgrades go into your plant inventory, where you can choose when to use them. Sunlight XP builds while you are away, up to 7 days. Upgrades are saved on this device.</p>
           <div id="plant-shop-catalog" class="plant-shop-catalog"></div>
           <p id="plant-shop-status" class="plant-shop-status" role="status" aria-live="polite" hidden></p>
         </section>
@@ -553,6 +623,7 @@
         class="plant-home-button"
         type="button"
         data-view-target="home-view"
+        data-tooltip="Return to the WealthRush home page."
         aria-pressed="false"
         aria-label="Go back to home page"
       >
@@ -645,8 +716,17 @@
                 <strong>+5</strong>
                 <small>Credits</small>
               </span>
-              <span class="prize-wheel-hub" aria-hidden="true">SPIN</span>
             </div>
+            <button
+              id="spin-wheel-button"
+              class="prize-wheel-hub"
+              type="button"
+              data-tooltip="Spin the wheel using 1 token to win a pretend reward."
+              aria-label="Spin the prize wheel for one token"
+              disabled
+            >
+              SPIN!
+            </button>
           </div>
           <section class="wheel-prize-list" aria-labelledby="wheel-prize-title">
             <h2 id="wheel-prize-title">Prize chances, rarest to most common</h2>
@@ -684,11 +764,8 @@
             <p>The eight slices are equal sizes, but the prize chances are different. Growth Tonic is stored in your plant inventory and gives 1,000 XP when used. The three top prizes are rare, and a 1-token prize is enough for another spin.</p>
           </section>
         </div>
-        <button id="spin-wheel-button" class="wheel-spin-button" type="button">
-          Spin for 1 token
-        </button>
         <p id="wheel-status" class="wheel-status" role="status" aria-live="polite">
-          Buy a spin token in the shop to spin.
+          Buy a spin token in the shop, then press the SPIN! button in the center of the wheel.
         </p>
       </div>
     </main>
@@ -697,6 +774,7 @@
         class="plant-home-button"
         type="button"
         data-view-target="home-view"
+        data-tooltip="Return to the WealthRush home page."
         aria-pressed="false"
         aria-label="Go back to home page"
       >
@@ -706,14 +784,19 @@
         <h1>Market simulator</h1>
         <p class="market-intro">Practice with pretend money and made-up companies. Prices change about once a minute. This is only a learning game, not real investing advice or live market data.</p>
         <div class="market-mode-switch" role="group" aria-label="Choose a market learning mode">
-          <button class="market-mode-button" type="button" data-market-mode="investing" aria-pressed="true">Investing</button>
-          <button class="market-mode-button" type="button" data-market-mode="trading" aria-pressed="false">Trading</button>
+          <button class="market-mode-button" type="button" data-market-mode="investing" data-tooltip="Read about holding shares for the long term." aria-pressed="true">Investing</button>
+          <button class="market-mode-button" type="button" data-market-mode="trading" data-tooltip="Read about buying and selling shares more often." aria-pressed="false">Trading</button>
         </div>
         <p id="market-mode-description" class="market-mode-description" aria-live="polite">Investing is about holding shares and thinking about the long term.</p>
         <div class="market-summary" aria-label="Virtual portfolio summary">
           <p>Virtual cash: <strong id="market-cash-balance">$1,000.00</strong></p>
           <p>Portfolio value: <strong id="market-portfolio-value">$1,000.00</strong></p>
         </div>
+        <section class="market-holdings-summary" aria-labelledby="market-holdings-title">
+          <h2 id="market-holdings-title">Your shares</h2>
+          <p id="market-holdings-empty">You haven't bought any shares yet.</p>
+          <ul id="market-holdings-list" hidden></ul>
+        </section>
         <p id="market-status" class="market-status" role="status" aria-live="polite">Choose a company to practise buying or selling shares.</p>
         <div id="market-stock-list" class="market-stock-list"></div>
         <p class="market-disclaimer">You earn a pretend dividend of $0.01 per share every 30 seconds while the website is open. Real dividends are scheduled differently and are not guaranteed. Prices are invented and update about once a minute; random company news after a purchase can make a price drop sharply. Refreshing the page resets the Market to $1,000 pretend cash, no shares, starting prices, and a fresh graph.</p>
@@ -724,6 +807,7 @@
         class="plant-home-button"
         type="button"
         data-view-target="home-view"
+        data-tooltip="Return to the WealthRush home page."
         aria-pressed="false"
         aria-label="Go back to home page"
       >
@@ -737,7 +821,7 @@
         <div class="guide-grid">
           <section class="planner-card">
             <h2>1. Start with your balance</h2>
-            <p>Choose “Click me” on the top bar to add or subtract pretend money and set a daily allowance. Each full $1 you add gives 1 credit and 1 plant XP. Your money and credits are shown beside the WealthRush name.</p>
+            <p>Choose “Click me” on the top bar to add or subtract pretend money and set a daily allowance. Each $1 you add gives 1 credit, so 50 cents gives 0.5 credit. Plant XP is added for each full dollar. Your money and credits are shown beside the WealthRush name.</p>
           </section>
           <section class="planner-card">
             <h2>2. Plan what you want to buy</h2>
@@ -749,11 +833,11 @@
           </section>
           <section class="planner-card">
             <h2>4. Visit the Store and Prize wheel</h2>
-            <p>Spend credits in the Store on plant upgrades. Use spin tokens on the Prize wheel to win pretend rewards.</p>
+            <p>Spend credits in the Store on plant upgrades. Bought upgrades wait in your plant Inventory until you choose Use. Use spin tokens on the Prize wheel to win pretend rewards.</p>
           </section>
           <section class="planner-card">
             <h2>5. Practise in the Market</h2>
-            <p>Try buying and selling shares in made-up companies with virtual cash. The graph updates once a minute. You can earn a sped-up pretend dividend, and random news can cause a sharp price drop. Refreshing the page resets the Market to its starting cash, shares, prices, and graph.</p>
+            <p>Try buying and selling shares in made-up companies with virtual cash. Check Your shares to see what you own and how much you paid. The graph updates once a minute. You can earn a sped-up pretend dividend, and random news can cause a sharp price drop. Refreshing the page resets the Market to its starting cash, shares, prices, and graph.</p>
           </section>
           <section class="planner-card">
             <h2>6. Get tips and change your settings</h2>
@@ -768,6 +852,7 @@
         class="plant-home-button"
         type="button"
         data-view-target="home-view"
+        data-tooltip="Return to the WealthRush home page."
         aria-pressed="false"
         aria-label="Go back to home page"
       >
@@ -779,7 +864,7 @@
         <section class="settings-panel" aria-label="Appearance settings">
           <label class="settings-field" for="settings-background-color">
             <span>Background colour</span>
-            <input id="settings-background-color" type="color" value="#f7f6ef" />
+            <input id="settings-background-color" type="color" value="#f7f6ef" data-tooltip="Choose a background colour; your choice is saved on this device." />
           </label>
           <p id="settings-status" class="settings-status" role="status" aria-live="polite">Settings are saved on this device.</p>
         </section>
@@ -790,6 +875,7 @@
         class="plant-home-button"
         type="button"
         data-view-target="home-view"
+        data-tooltip="Return to the WealthRush home page."
         aria-pressed="false"
         aria-label="Go back to home page"
       >
@@ -800,7 +886,7 @@
         <p>Choose an original sound made by your browser. These are sound effects and short loops, not recordings.</p>
         <label class="music-track-field" for="music-track">
           Choose a sound
-          <select id="music-track">
+          <select id="music-track" data-tooltip="Choose a sound to play.">
             <optgroup label="Calm music">
               <option value="rain">Rainfall</option>
               <option value="waterfall">Waterfall</option>
@@ -810,11 +896,11 @@
           </select>
         </label>
         <div class="music-controls">
-          <button id="play-music-button" class="music-control-button" type="button">Play</button>
-          <button id="stop-music-button" class="music-control-button music-stop-button" type="button" disabled>Stop</button>
+          <button id="play-music-button" class="music-control-button" type="button" data-tooltip="Play the sound you selected.">Play</button>
+          <button id="stop-music-button" class="music-control-button music-stop-button" type="button" data-tooltip="Stop the sound that is playing." disabled>Stop</button>
           <label class="music-volume-field" for="music-volume">
             Volume
-            <input id="music-volume" type="range" min="0" max="1" step="0.01" value="0.35" />
+            <input id="music-volume" type="range" min="0" max="1" step="0.01" value="0.35" data-tooltip="Adjust how loud the sound is." />
           </label>
         </div>
         <p id="music-status" class="music-status" role="status" aria-live="polite">Choose a sound and press Play.</p>
@@ -825,6 +911,7 @@
         class="plant-home-button"
         type="button"
         data-view-target="home-view"
+        data-tooltip="Return to the WealthRush home page."
         aria-pressed="false"
         aria-label="Go back to home page"
       >
@@ -834,24 +921,24 @@
         <p>Adjust your balance</p>
         <div class="balance-controls">
           <div class="balance-action">
-            <button class="balance-button" type="button" data-balance-change="1" aria-label="Add money">+</button>
-            <input class="balance-amount" type="number" min="0.01" step="0.01" value="1.00" required aria-label="Amount to add in dollars" />
+            <button class="balance-button" type="button" data-balance-change="1" data-tooltip="Add this amount to your pretend money balance." aria-label="Add money">+</button>
+            <input class="balance-amount" type="number" min="0.01" step="0.01" value="1.00" required aria-label="Amount to add in dollars" data-tooltip="Choose how much pretend money to add." />
           </div>
           <div class="balance-action">
-            <button class="balance-button" type="button" data-balance-change="-1" aria-label="Subtract money">−</button>
-            <input class="balance-amount" type="number" min="0.01" step="0.01" value="1.00" required aria-label="Amount to subtract in dollars" />
+            <button class="balance-button" type="button" data-balance-change="-1" data-tooltip="Subtract this amount; spending above your daily allowance costs credits." aria-label="Subtract money">−</button>
+            <input class="balance-amount" type="number" min="0.01" step="0.01" value="1.00" required aria-label="Amount to subtract in dollars" data-tooltip="Choose how much to subtract from your balance." />
           </div>
         </div>
         <div class="daily-budget-setting">
           <label for="daily-allowance">Daily allowance</label>
           <div class="daily-allowance-input">
             <span aria-hidden="true">$</span>
-            <input id="daily-allowance" type="number" min="0.01" step="0.01" value="50.00" required />
+            <input id="daily-allowance" type="number" min="0.01" step="0.01" value="50.00" required data-tooltip="Set your daily spending limit; spending over it costs credits." />
           </div>
         </div>
         <div class="daily-spending">
           <p class="daily-spending-note">
-            Subtractions count toward today's spending. Each $1 over the allowance costs 2 credits (prorated); credits can go negative.
+            Refreshing this page resets today's spending meter to $0; your daily allowance stays the same. Each $1 over the allowance costs 2 credits (prorated); credits can go negative.
           </p>
           <p id="daily-spending-summary">Spent today: $0.00 of $50.00</p>
           <div
@@ -880,6 +967,6 @@
         <text x="210" y="202" text-anchor="middle" fill="#52734f" font-family="Georgia, serif" font-size="12" font-weight="700" letter-spacing="2">WEALTHRUSH</text>
       </svg>
     </main>
-    <script src="script.js?v=20261202-24"></script>
+    <script src="script.js?v=20261202-30"></script>
   </body>
 </html>

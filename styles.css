@@ -1,10 +1,14 @@
 :root {
-  --ink: #1d3024;
-  --green: #2e6949;
-  --deep-green: #224e37;
-  --lime: #d8ed9a;
-  --cream: #f7f6ef;
-  --muted: #68756a;
+  --ink: #1b2e23;
+  --green: #286547;
+  --deep-green: #173f2d;
+  --lime: #d8edb4;
+  --cream: #f5f7f2;
+  --muted: #65756a;
+  --gold: #d3aa50;
+  --gold-soft: #f5eedb;
+  --surface: #fffefa;
+  --line: #dfe7dc;
   --page-background-color: var(--cream);
   --page-background-image: none;
 }
@@ -1914,7 +1918,7 @@ body {
 }
 
 .shop-buy-button:focus-visible,
-.wheel-spin-button:focus-visible {
+.prize-wheel-hub:focus-visible {
   outline: 3px solid #d0a15e;
   outline-offset: 3px;
 }
@@ -2019,6 +2023,37 @@ body {
   color: var(--deep-green);
   background: #edf3df;
   font-size: 14px;
+}
+
+.market-holdings-summary {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid #dfe5d6;
+  border-radius: 8px;
+  background: #fffef7;
+}
+
+.market-holdings-summary h2 {
+  margin: 0 0 6px;
+  color: var(--deep-green);
+  font-family: "Manrope", sans-serif;
+  font-size: 14px;
+}
+
+.market-holdings-summary p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.market-holdings-summary ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+  font-size: 12px;
 }
 
 .market-status {
@@ -2540,11 +2575,14 @@ body {
   transform: translate(-50%, -50%);
   border: 4px solid #704a2d;
   border-radius: 50%;
+  padding: 0;
   color: #513720;
   background: #f3e5c4;
   font-family: Georgia, serif;
   font-size: 13px;
   font-weight: 800;
+  cursor: pointer;
+  appearance: none;
 }
 
 .wheel-pointer {
@@ -2661,25 +2699,12 @@ body {
   line-height: 1.5;
 }
 
-.wheel-spin-button {
-  display: block;
-  min-height: 46px;
-  margin: 22px auto 0;
-  padding: 10px 24px;
-  border: 1px solid var(--deep-green);
-  border-radius: 8px;
-  color: #fff;
-  background: var(--green);
-  font: 700 15px "DM Sans", sans-serif;
-  cursor: pointer;
+.prize-wheel-hub:hover:not(:disabled) {
+  background: #e8d6ac;
 }
 
-.wheel-spin-button:hover:not(:disabled) {
-  background: var(--deep-green);
-}
-
-.wheel-spin-button:disabled {
-  cursor: wait;
+.prize-wheel-hub:disabled {
+  cursor: not-allowed;
   opacity: 0.65;
 }
 
@@ -3057,5 +3082,567 @@ body {
   .shop-tab-image {
     width: 104px;
     height: 43px;
+  }
+}
+
+.home-dashboard-bottom {
+  width: min(1200px, calc(100% - 48px));
+  margin: 24px auto 48px;
+}
+
+.dashboard-lower-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+
+.dashboard-panel {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #dfe5d6;
+  border-radius: 12px;
+  background: #fffef7;
+  box-shadow: 0 10px 24px rgba(47, 75, 50, 0.08);
+}
+
+.dashboard-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.dashboard-panel-heading h2 {
+  margin: 0;
+  color: var(--deep-green);
+  font-family: "Manrope", sans-serif;
+  font-size: 19px;
+}
+
+.dashboard-eyebrow {
+  margin: 0 0 4px;
+  color: #947126;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+.dashboard-panel-badge {
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: var(--deep-green);
+  background: #e8efdc;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.dashboard-missions,
+.dashboard-activities {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-mission {
+  padding: 12px;
+  border: 1px solid #e3e8dd;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.dashboard-mission-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.dashboard-mission-heading span {
+  flex: none;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.mission-progress-bar {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e8eddf;
+}
+
+.mission-progress-bar span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #83a85d, #b9d67f);
+}
+
+.dashboard-empty-activity {
+  margin: 0;
+  padding: 12px;
+  border-radius: 9px;
+  color: var(--muted);
+  background: #f3f6ef;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.dashboard-status {
+  margin: 10px 0 0;
+  color: #a33d32;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+@media (max-width: 850px) {
+  .home-dashboard-bottom {
+    width: calc(100% - 32px);
+  }
+
+  .dashboard-lower-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .home-dashboard-bottom {
+    width: calc(100% - 28px);
+    margin: 18px auto 30px;
+  }
+
+  .dashboard-panel {
+    padding: 16px 13px;
+  }
+
+  .dashboard-mission-heading {
+    font-size: 12px;
+  }
+}
+
+/* Shared visual polish keeps every existing game section in the same theme. */
+body {
+  color: var(--ink);
+  background-image:
+    radial-gradient(ellipse at 75% 40%, rgba(216, 237, 180, 0.2), transparent 34rem),
+    var(--page-background-image);
+}
+
+.site-header {
+  border-bottom: 1px solid var(--line);
+  border-radius: 0 0 16px 16px;
+  background: rgba(255, 254, 250, 0.94);
+  box-shadow: 0 6px 20px rgba(23, 63, 45, 0.06);
+}
+
+.brand-mark {
+  box-shadow: 0 4px 10px rgba(23, 63, 45, 0.16);
+}
+
+.header-tab {
+  border-color: var(--deep-green);
+  border-radius: 11px;
+  background: var(--deep-green);
+  box-shadow: 0 6px 14px rgba(23, 63, 45, 0.14);
+}
+
+.header-tab:hover,
+.header-tab[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: #245c3e;
+}
+
+.header-tab:focus-visible,
+.money-tab:focus-visible,
+.balance-button:focus-visible,
+.plant-home-button:focus-visible,
+.plant-care-button:focus-visible,
+.shop-buy-button:focus-visible,
+.market-mode-button:focus-visible,
+.market-action-button:focus-visible,
+.settings-secondary-button:focus-visible,
+.music-control-button:focus-visible,
+.planner-button:focus-visible,
+.budget-remove-button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.money-balance {
+  border-color: #e7d8ad;
+  border-radius: 11px;
+  background: var(--gold-soft);
+  box-shadow: 0 6px 16px rgba(23, 63, 45, 0.07);
+}
+
+.hero-copy::before {
+  background: #edf2e9;
+}
+
+.home-focus h1,
+.market-content h1,
+.settings-content h1,
+.music-content h1,
+.wheel-content h1,
+.how-to-use-content h1,
+.budget-content h1,
+.money-help-content h1 {
+  color: var(--deep-green);
+  letter-spacing: -0.035em;
+}
+
+.money-tab {
+  border-color: var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 8px 20px rgba(23, 63, 45, 0.09);
+}
+
+.money-tab:hover {
+  border-color: var(--gold);
+  box-shadow: 0 12px 24px rgba(23, 63, 45, 0.14);
+}
+
+.money-tab[aria-pressed="true"] {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(211, 170, 80, 0.28), 0 8px 20px rgba(23, 63, 45, 0.1);
+}
+
+.money-tab-arrow,
+.budget-tab-icon {
+  color: var(--deep-green);
+}
+
+.budget-tab-icon {
+  border-color: #d8bd79;
+  background: var(--gold-soft);
+}
+
+.balance-panel,
+.experience-guide,
+.plant-progression-summary,
+.settings-panel,
+.planner-card,
+.dashboard-panel,
+.market-stock-card,
+.market-holdings-summary,
+.wheel-prize-list,
+.shop-interior,
+.shop-product-card,
+.plant-shop-section,
+.plant-upgrade-card,
+.budget-item,
+.dashboard-mission {
+  border-color: var(--line);
+  border-radius: 14px;
+  background-color: var(--surface);
+  box-shadow: 0 10px 24px rgba(23, 63, 45, 0.07);
+}
+
+.shop-view {
+  background: linear-gradient(145deg, #e8f0e5, #f6f7f2 60%, #e8eedf);
+}
+
+.shop-interior {
+  border-style: solid;
+  border-width: 1px;
+  background: linear-gradient(145deg, #fffefa, #f2f6ee);
+}
+
+.shop-sign {
+  border: 1px solid var(--gold);
+  border-radius: 14px;
+  color: #fffefa;
+  background: var(--deep-green);
+  box-shadow: 0 7px 0 #102f21;
+}
+
+.shop-kicker {
+  color: #f0d68e;
+}
+
+.shop-product-card,
+.plant-shop-section,
+.plant-upgrade-card {
+  color: var(--ink);
+}
+
+.shop-product-mark {
+  border-color: var(--gold);
+  color: var(--deep-green);
+  background: var(--gold-soft);
+}
+
+.shop-buy-button,
+.planner-button,
+.market-action-button,
+.music-control-button {
+  border: 1px solid var(--deep-green);
+  border-radius: 10px;
+  color: #fffefa;
+  background: var(--deep-green);
+  box-shadow: 0 4px 10px rgba(23, 63, 45, 0.12);
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.shop-buy-button:hover,
+.planner-button:hover,
+.market-action-button:hover:not(:disabled),
+.music-control-button:hover:not(:disabled) {
+  border-color: #286547;
+  background: #286547;
+  box-shadow: 0 7px 15px rgba(23, 63, 45, 0.17);
+  transform: translateY(-1px);
+}
+
+.market-action-button[data-market-action="sell"],
+.music-stop-button,
+.settings-secondary-button,
+.budget-remove-button {
+  border-color: #cbd9c8;
+  border-radius: 10px;
+  color: var(--deep-green);
+  background: #edf3e9;
+}
+
+.market-action-button[data-market-action="sell"]:hover:not(:disabled),
+.music-stop-button:hover:not(:disabled),
+.settings-secondary-button:hover:not(:disabled),
+.budget-remove-button:hover:not(:disabled) {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+.plant-care-button {
+  border-color: var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 7px 18px rgba(23, 63, 45, 0.08);
+}
+
+.plant-care-button:hover:not(:disabled),
+.plant-home-button:hover {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+.market-mode-switch {
+  border-color: var(--line);
+  background: #edf3e9;
+}
+
+.market-mode-button[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: var(--deep-green);
+}
+
+.market-stock-chart {
+  border-color: var(--line);
+  background: #f5f7f2;
+}
+
+.market-chart-line {
+  stroke: var(--green);
+}
+
+.market-chart-point {
+  fill: var(--green);
+}
+
+.experience-bar,
+.daily-spending-meter {
+  border-color: #b9cbb5;
+  background: #e7eee4;
+}
+
+.experience-progress,
+.daily-spending-progress,
+.mission-progress-bar span {
+  background: linear-gradient(90deg, var(--green), #91b96e 78%, var(--gold));
+}
+
+.mission-progress-bar {
+  background: #e7eee4;
+}
+
+.prize-wheel {
+  border-color: var(--gold);
+  background: conic-gradient(
+    #286547 0deg 44deg,
+    #f5eedb 44deg 45deg,
+    #d3aa50 45deg 89deg,
+    #f5eedb 89deg 90deg,
+    #6c9670 90deg 134deg,
+    #f5eedb 134deg 135deg,
+    #a9c387 135deg 179deg,
+    #f5eedb 179deg 180deg,
+    #d3aa50 180deg 224deg,
+    #f5eedb 224deg 225deg,
+    #286547 225deg 269deg,
+    #f5eedb 269deg 270deg,
+    #6c9670 270deg 314deg,
+    #f5eedb 314deg 315deg,
+    #a9c387 315deg 359deg,
+    #f5eedb 359deg 360deg
+  );
+  box-shadow: 0 8px 18px rgba(23, 63, 45, 0.16), inset 0 0 0 4px #fffefa;
+}
+
+.prize-wheel-hub {
+  border-color: var(--gold);
+  color: #fffefa;
+  background: var(--deep-green);
+}
+
+.prize-wheel-hub:hover:not(:disabled) {
+  background: #286547;
+}
+
+.wheel-pointer {
+  border-top-color: var(--gold);
+}
+
+.wheel-prize-list li {
+  background: #f3f6ef;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: "DM Sans", sans-serif;
+}
+
+button {
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+[data-page-view]:not([hidden]) {
+  animation: page-view-enter 180ms ease-out both;
+}
+
+@keyframes page-view-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 520px) {
+  .balance-panel,
+  .experience-guide,
+  .plant-progression-summary,
+  .settings-panel,
+  .planner-card,
+  .dashboard-panel,
+  .market-stock-card,
+  .market-holdings-summary,
+  .wheel-prize-list,
+  .shop-interior,
+  .shop-product-card,
+  .plant-shop-section,
+  .plant-upgrade-card {
+    border-radius: 12px;
+  }
+}
+
+button[data-tooltip] {
+  position: relative;
+}
+
+.money-tab[data-tooltip],
+.plant-home-button[data-tooltip],
+.plant-inventory-toggle[data-tooltip],
+.prize-wheel-hub[data-tooltip] {
+  position: absolute;
+}
+
+button[data-tooltip]::before {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  z-index: 21;
+  width: 17px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  color: var(--deep-green);
+  background: var(--gold);
+  content: "?";
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.85);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+button[data-tooltip]:focus-visible {
+  z-index: 19;
+}
+
+button[data-tooltip]:focus-visible::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (hover: hover) {
+  button[data-tooltip]:hover {
+    z-index: 19;
+  }
+
+  button[data-tooltip]:hover::before {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.touch-tooltip {
+  position: fixed;
+  z-index: 2147483647;
+  width: max-content;
+  max-width: min(230px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  padding: 8px 10px;
+  border: 1px solid var(--gold);
+  border-radius: 9px;
+  color: #fffefa;
+  background: var(--deep-green);
+  box-shadow: 0 8px 18px rgba(23, 63, 45, 0.2);
+  font-size: 12px;
+  line-height: 1.4;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-3px);
+  transition: opacity 140ms ease, transform 140ms ease, visibility 140ms ease;
+  visibility: hidden;
+}
+
+.touch-tooltip.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button[data-tooltip]::before,
+  .touch-tooltip {
+    transition-duration: 0.01ms !important;
   }
 }
